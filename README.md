@@ -16,8 +16,8 @@ This distribution is based on bare bones of GNU/Linux (Linux From Scratch) and w
 
 Thats it.
 
-# Sprk - Package Manager
-`Sprk` will be actively updating and get more bigger repo in some time
+# `sprk` - Package Manager
+`sprk` will be actively updating and get more bigger repo in some time.
 This is my first project on C++ and i can do some mistakes, so you can open Issue and help me out optimize and get my code very fast and clean.
 
 And if you want to get News go to discord server link below:
