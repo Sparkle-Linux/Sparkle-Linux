@@ -20,6 +20,7 @@ lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
 neofetch:
+playerctl: blkid ffi gio glib gmodule gobject mount pcre2 systemd zlib
 ripgrep:
 sl: ncurses
 slurp: brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype pixman png16 wayland wayland-client wayland-cursor x11 xau xcb xcb-render xcb-shm xdmcp xext xkbcommon xrender zlib
