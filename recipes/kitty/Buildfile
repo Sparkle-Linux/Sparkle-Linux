@@ -1,0 +1,8 @@
+name="kitty"
+version="0.40.1"
+url="https://github.com/kovidgoyal/kitty/releases/download/v0.40.1/kitty-0.40.1.tar.xz"
+deps=""
+
+build() {
+    python3 setup.py linux-package --prefix="$PKG_DIR/usr" --update-check-interval=0
+}
