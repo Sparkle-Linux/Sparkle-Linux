@@ -2,6 +2,7 @@ bash: ncurses readline
 btop:
 bubblewrap: libcap
 cmatrix: ncurses
+curl: brotlicommon brotlidec idn2 lber ldap nghttp2 openssl psl sasl2 unistring zlib zstd
 dash:
 fastfetch:
 fish:
