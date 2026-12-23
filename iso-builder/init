@@ -25,7 +25,6 @@ mkdir -p /mnt/upper/data /mnt/upper/work
 
 mount -t overlay overlay -o lowerdir=/mnt/sfs,upperdir=/mnt/upper/data,workdir=/mnt/upper/work /newroot
 
-# 1. Штатное создание пользователя sparkle через useradd/chpasswd внутри /newroot
 chroot /newroot /usr/sbin/userdel toaster 2>/dev/null || true
 chroot /newroot /usr/sbin/useradd -m -G wheel -s /usr/bin/fish sparkle
 printf "root:sparkle\nsparkle:sparkle\n" | chroot /newroot /usr/sbin/chpasswd
@@ -35,14 +34,12 @@ printf "sparkle ALL=(ALL:ALL) NOPASSWD: ALL\n%%wheel ALL=(ALL:ALL) NOPASSWD: ALL
 chmod 440 /newroot/etc/sudoers.d/sparkle
 printf "sparkle\n" > /newroot/etc/hostname
 
-# 2. Авто-DHCP и отключение wait-online
 rm -f /newroot/etc/systemd/system/network-online.target.wants/*wait-online*
 mkdir -p /newroot/etc/systemd/network
 printf "[Match]\nName=en* eth*\n[Network]\nDHCP=yes\n" > /newroot/etc/systemd/network/20-live-dhcp.network
 ln -sf /usr/lib/systemd/system/systemd-networkd.service /newroot/etc/systemd/system/multi-user.target.wants/systemd-networkd.service 2>/dev/null
 ln -sf /usr/lib/systemd/system/systemd-resolved.service /newroot/etc/systemd/system/multi-user.target.wants/systemd-resolved.service 2>/dev/null
 
-# 3. Автодетект GPU + автологин SDDM в Hyprland
 NV_CARD=""
 for c in /sys/class/drm/card[0-9]; do
   if [ -f "$c/device/vendor" ] && grep -qi "0x10de" "$c/device/vendor"; then
