@@ -1,1 +1,2 @@
-recipes/** linguist-vendored
+**/Buildfile linguist-detectable=false
+recipes/** linguist-detectable=false
