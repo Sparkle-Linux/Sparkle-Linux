@@ -1,0 +1,9 @@
+name="tty-clock"
+version="2.3"
+url="https://github.com/xorg62/tty-clock/archive/refs/tags/v2.3.tar.gz"
+deps="ncurses"
+
+build() {
+    make -j$(nproc)
+    install -Dm755 tty-clock "$PKG_DIR/usr/bin/tty-clock"
+}

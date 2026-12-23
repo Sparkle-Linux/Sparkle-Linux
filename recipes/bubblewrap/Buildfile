@@ -1,0 +1,10 @@
+name="bubblewrap"
+version="0.11.0"
+url="https://github.com/containers/bubblewrap/releases/download/v0.11.0/bubblewrap-0.11.0.tar.xz"
+deps="libcap"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dman=disabled -Dselinux=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

@@ -1,0 +1,11 @@
+name="bash"
+version="5.2.37"
+url="https://ftp.gnu.org/gnu/bash/bash-5.2.37.tar.gz"
+deps=""
+
+build() {
+    export CFLAGS="-O2 -std=gnu17"
+    ./configure --prefix=/usr --without-bash-malloc --with-installed-readline
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

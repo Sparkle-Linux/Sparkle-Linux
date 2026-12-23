@@ -1,0 +1,11 @@
+name="cmatrix"
+version="2.0"
+url="https://github.com/abishekvashok/cmatrix/archive/refs/tags/v2.0.tar.gz"
+deps=""
+
+build() {
+    autoreconf -i
+    ./configure --prefix=/usr
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

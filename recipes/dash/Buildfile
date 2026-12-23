@@ -1,0 +1,10 @@
+name="dash"
+version="0.5.12"
+url="http://gondor.apana.org.au/~herbert/dash/files/dash-0.5.12.tar.gz"
+deps=""
+
+build() {
+    ./configure --prefix=/usr --bindir=/usr/bin --mandir=/usr/share/man
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

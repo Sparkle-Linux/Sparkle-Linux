@@ -1,0 +1,9 @@
+name="btop"
+version="1.4.0"
+url="https://github.com/aristocratos/btop/archive/refs/tags/v1.4.0.tar.gz"
+deps=""
+
+build() {
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" PREFIX=/usr install
+}

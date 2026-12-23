@@ -1,0 +1,9 @@
+name="sl"
+version="5.02"
+url="https://github.com/mtoyoda/sl/archive/refs/tags/5.02.tar.gz"
+deps=""
+
+build() {
+    gcc -O2 sl.c -lncursesw -o sl
+    install -Dm755 sl "$PKG_DIR/usr/bin/sl"
+}

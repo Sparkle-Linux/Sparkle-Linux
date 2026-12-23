@@ -1,0 +1,10 @@
+name="nano"
+version="8.3"
+url="https://www.nano-editor.org/dist/v8/nano-8.3.tar.xz"
+deps=""
+
+build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --enable-utf8
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

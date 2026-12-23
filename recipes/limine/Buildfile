@@ -1,0 +1,10 @@
+name="limine"
+version="8.6.0"
+url="https://github.com/limine-bootloader/limine/releases/download/v8.6.0/limine-8.6.0.tar.xz"
+deps=""
+
+build() {
+    ./configure --prefix=/usr --enable-uefi-x86-64
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

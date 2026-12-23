@@ -1,0 +1,9 @@
+name="tree"
+version="2.2.1"
+url="https://github.com/Old-Man-Programmer/tree/archive/refs/tags/2.2.1.tar.gz"
+deps=""
+
+build() {
+    make -j$(nproc)
+    make PREFIX="$PKG_DIR/usr" MANDIR="$PKG_DIR/usr/share/man" install
+}

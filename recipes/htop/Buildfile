@@ -1,0 +1,10 @@
+name="htop"
+version="3.4.1"
+url="https://github.com/htop-dev/htop/releases/download/3.4.1/htop-3.4.1.tar.xz"
+deps=""
+
+build() {
+    ./configure --prefix=/usr
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

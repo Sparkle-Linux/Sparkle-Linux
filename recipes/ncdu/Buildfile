@@ -1,0 +1,10 @@
+name="ncdu"
+version="1.20"
+url="https://dev.yorhel.nl/download/ncdu-1.20.tar.gz"
+deps="ncurses"
+
+build() {
+    ./configure --prefix=/usr
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}
