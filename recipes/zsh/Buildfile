@@ -12,13 +12,14 @@ build() {
                 --sysconfdir=/etc/zsh \
                 --enable-etcdir=/etc/zsh \
                 --enable-cap \
-                --enable-gdbm \
-                --disable-doc
+                --enable-gdbm
     make -j$(nproc)
-    make DESTDIR="$PKG_DIR" install.bin install.modules install.fns
+    touch Doc/*.1
+    make DESTDIR="$PKG_DIR" install
 }
 
 post_install='
+#!/bin/sh
 grep -qxF "/usr/bin/zsh" /etc/shells || echo "/usr/bin/zsh" >> /etc/shells
 +
 '
