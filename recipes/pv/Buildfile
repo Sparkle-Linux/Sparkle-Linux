@@ -1,0 +1,10 @@
+name="pv"
+version="1.9.31"
+url="https://https://ivarch.com/programs/sources/pv-1.9.31.tar.gz"
+deps=""
+
+build() {
+    ./configure --prefix=/usr --disable-nls
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

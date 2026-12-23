@@ -10,7 +10,9 @@ flatpak: acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bz
 git: curl expat idn2 nghttp2 openssl psl unistring zlib zstd
 htop: libcap ncurses
 jq: onig
+less: ncurses
 limine:
+lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
 neofetch:

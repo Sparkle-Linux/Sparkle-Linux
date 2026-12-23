@@ -1,0 +1,9 @@
+name="lolcat"
+version="1.5"
+url="https://github.com/jaseg/lolcat/archive/refs/tags/v1.5.tar.gz"
+deps=""
+
+build() {
+    make -j$(nproc)
+    install -Dm755 lolcat "$PKG_DIR/usr/bin/lolcat"
+}
