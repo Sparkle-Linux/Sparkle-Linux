@@ -1,0 +1,10 @@
+name="swaybg"
+version="1.2.1"
+url="https://github.com/swaywm/swaybg/releases/download/v1.2.1/swaybg-1.2.1.tar.gz"
+deps="wayland"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dman-pages=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

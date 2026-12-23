@@ -1,0 +1,9 @@
+name="brightnessctl"
+version="0.5.1"
+url="https://github.com/Hummer12007/brightnessctl/archive/refs/tags/0.5.1.tar.gz"
+deps=""
+
+build() {
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" PREFIX=/usr install
+}

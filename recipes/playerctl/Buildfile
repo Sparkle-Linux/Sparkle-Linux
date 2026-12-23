@@ -1,0 +1,10 @@
+name="playerctl"
+version="2.4.1"
+url="https://github.com/altdesktop/playerctl/archive/refs/tags/v2.4.1.tar.gz"
+deps="glib"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dgtk-doc=false -Dman-pages=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}
