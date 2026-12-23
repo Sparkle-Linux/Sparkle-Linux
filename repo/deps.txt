@@ -1,21 +1,21 @@
-bash:
-btop:
-bubblewrap:
-cmatrix:
-dash:
-fastfetch:
+bash: /lib64/ld-linux-x86 ncurses readline
+btop: /lib64/ld-linux-x86
+bubblewrap: /lib64/ld-linux-x86 cap libcap
+cmatrix: /lib64/ld-linux-x86 ncurses
+dash: /lib64/ld-linux-x86
+fastfetch: /lib64/ld-linux-x86
 fish:
-flatpak:
-git:
-htop:
-jq:
-limine:
-nano:
-ncdu:
+flatpak: /lib64/ld-linux-x86 acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bzip2 cap curl expat ffi fontconfig freetype fuse3 fyaml gdk_pixbuf gio glib glycin gmodule gobject gpg-error gpgme icudata icuuc idn2 json-glib libarchive libcap lz4 mount nghttp2 openssl ostree pcre2 png16 polkit-agent polkit-gobject psl seccomp systemd unistring wayland-client xau xml2 xmlb xz zlib zstd
+git: /lib64/ld-linux-x86 curl expat idn2 nghttp2 openssl psl unistring zlib zstd
+htop: /lib64/ld-linux-x86 cap libcap ncurses
+jq: /lib64/ld-linux-x86 onig
+limine: /lib64/ld-linux-x86
+nano: /lib64/ld-linux-x86 bzip2 magic ncurses xz zlib zstd
+ncdu: /lib64/ld-linux-x86 ncurses
 neofetch:
-sl:
-sprk:
-tree:
-tty-clock:
-wget:
-zsh:
+sl: /lib64/ld-linux-x86 ncurses
+sprk: /lib64/ld-linux-x86 acl archive bzip2 curl icudata icuuc idn2 libarchive lz4 nghttp2 openssl psl unistring xml2 xz zlib zstd
+tree: /lib64/ld-linux-x86
+tty-clock: /lib64/ld-linux-x86 ncurses
+wget: /lib64/ld-linux-x86 ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib
+zsh: /lib64/ld-linux-x86 cap gdbm libcap ncurses

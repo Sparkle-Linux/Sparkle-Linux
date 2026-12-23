@@ -76,7 +76,7 @@ for pkg_path in sorted(glob.glob(os.path.join(repo_dir, "*.tar.zst"))):
                 if os.path.islink(fp) or not os.path.isfile(fp):
                     continue
                 with open(fp, "rb") as bf:
-                    if bf.read(4) != b"ELF":
+                    if bf.read(4) != b"\x7fELF":
                         continue
                 out = subprocess.run(["ldd", fp], capture_output=True, text=True).stdout
                 for line in out.splitlines():
@@ -93,8 +93,7 @@ for pkg_path in sorted(glob.glob(os.path.join(repo_dir, "*.tar.zst"))):
         deps_sorted = sorted(deps)
         deps_str = " ".join(deps_sorted)
         with open(deps_file, "w") as df:
-            df.write(deps_str + ("
-" if deps_str else ""))
+            df.write(deps_str + (chr(10) if deps_str else ""))
 
         subprocess.run(["tar", "-I", "zstd", "-cf", pkg_path, "-C", tmp, "."], check=True)
         index_lines.append(f"{pkg_name}: {deps_str}" if deps_str else f"{pkg_name}:")
@@ -102,6 +101,4 @@ for pkg_path in sorted(glob.glob(os.path.join(repo_dir, "*.tar.zst"))):
         shutil.rmtree(tmp)
 
 with open(os.path.join(repo_dir, "deps.txt"), "w") as idx:
-    idx.write("
-".join(index_lines) + "
-")
+    idx.write(chr(10).join(index_lines) + chr(10))
