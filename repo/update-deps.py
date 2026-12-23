@@ -94,10 +94,12 @@ for pkg_path in sorted(glob.glob(os.path.join(repo_dir, "*.tar.zst"))):
 
         deps_sorted = sorted(deps)
         deps_str = " ".join(deps_sorted)
-        with open(deps_file, "w") as df:
-            df.write(deps_str + (chr(10) if deps_str else ""))
-
-        subprocess.run(["tar", "-I", "zstd", "-cf", pkg_path, "-C", tmp, "."], check=True)
+        new_content = deps_str + (chr(10) if deps_str else "")
+        old_content = open(deps_file).read() if os.path.exists(deps_file) else None
+        if old_content != new_content:
+            with open(deps_file, "w") as df:
+                df.write(new_content)
+            subprocess.run(["tar", "-I", "zstd", "-cf", pkg_path, "-C", tmp, "."], check=True)
         index_lines.append(f"{pkg_name}: {deps_str}" if deps_str else f"{pkg_name}:")
     finally:
         shutil.rmtree(tmp)

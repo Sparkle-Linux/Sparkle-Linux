@@ -19,4 +19,5 @@ sprk: acl archive bzip2 curl icudata icuuc idn2 libarchive lz4 nghttp2 openssl p
 tree:
 tty-clock: ncurses
 wget: ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib
+zlib:
 zsh: gdbm libcap ncurses
