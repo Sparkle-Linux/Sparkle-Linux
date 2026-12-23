@@ -24,7 +24,7 @@ def resolve_pkg_from_so(so_name, so_path):
 
     # 2. Strip .so version suffix (e.g. libfoo-1.2.so.3 -> libfoo-1.2)
     base = so_name.split(".so")[0]
-    if base + ".so" in BASE_GLIBC or so_name.startswith(("ld-linux", "linux-vdso")):
+    if base + ".so" in BASE_GLIBC or "ld-linux" in so_name or so_name.startswith("linux-vdso"):
         return None
 
     # 3. Normalize common library sonames to upstream package names
@@ -36,6 +36,8 @@ def resolve_pkg_from_so(so_name, so_path):
         return "readline"
     if base in ("libhogweed", "libnettle"):
         return "nettle"
+    if base == "libcap":
+        return "libcap"
     if base == "libz":
         return "zlib"
     if base == "liblzma":
