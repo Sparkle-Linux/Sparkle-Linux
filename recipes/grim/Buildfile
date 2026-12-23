@@ -8,3 +8,4 @@ build() {
     ninja -C build -j$(nproc)
     DESTDIR="$PKG_DIR" ninja -C build install
 }
+

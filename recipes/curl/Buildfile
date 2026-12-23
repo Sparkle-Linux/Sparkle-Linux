@@ -8,3 +8,4 @@ build() {
     make -j$(nproc)
     make DESTDIR="$PKG_DIR" install
 }
+

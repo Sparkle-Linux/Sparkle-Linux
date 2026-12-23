@@ -7,3 +7,4 @@ build() {
     make -j$(nproc)
     make PREFIX="$PKG_DIR/usr" MANDIR="$PKG_DIR/usr/share/man" install
 }
+

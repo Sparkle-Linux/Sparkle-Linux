@@ -7,3 +7,4 @@ build() {
     make prefix=/usr gitexecdir=/usr/libexec/git-core CFLAGS="-O2 -DCURL_DISABLE_TYPECHECK -Wno-error" NO_OPENSSL=1 NO_TCLTK=1 NO_GETTEXT=1 -j$(nproc)
     make prefix=/usr gitexecdir=/usr/libexec/git-core CFLAGS="-O2 -DCURL_DISABLE_TYPECHECK -Wno-error" NO_OPENSSL=1 NO_TCLTK=1 NO_GETTEXT=1 DESTDIR="$PKG_DIR" install
 }
+

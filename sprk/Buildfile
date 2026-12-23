@@ -7,3 +7,4 @@ build() {
     make
     make DESTDIR="$PKG_DIR" install
 }
+

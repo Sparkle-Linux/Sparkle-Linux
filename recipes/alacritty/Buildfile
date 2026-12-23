@@ -9,3 +9,4 @@ build() {
     install -Dm644 extra/linux/Alacritty.desktop "$PKG_DIR/usr/share/applications/Alacritty.desktop"
     install -Dm644 extra/logo/alacritty-term.svg "$PKG_DIR/usr/share/icons/hicolor/scalable/apps/Alacritty.svg"
 }
+

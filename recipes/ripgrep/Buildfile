@@ -7,3 +7,4 @@ build() {
     cargo build --release
     install -Dm755 target/release/rg "$PKG_DIR/usr/bin/rg"
 }
+

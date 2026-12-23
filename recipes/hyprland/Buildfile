@@ -10,3 +10,4 @@ build() {
     cmake --build build -j$(nproc)
     DESTDIR="$PKG_DIR" cmake --install build
 }
+

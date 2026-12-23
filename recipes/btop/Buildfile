@@ -7,3 +7,4 @@ build() {
     make -j$(nproc)
     make DESTDIR="$PKG_DIR" PREFIX=/usr install
 }
+

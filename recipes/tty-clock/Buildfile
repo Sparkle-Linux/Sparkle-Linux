@@ -7,3 +7,4 @@ build() {
     make -j$(nproc)
     install -Dm755 tty-clock "$PKG_DIR/usr/bin/tty-clock"
 }
+

@@ -7,3 +7,4 @@ build() {
     make -j$(nproc)
     install -Dm755 lolcat "$PKG_DIR/usr/bin/lolcat"
 }
+

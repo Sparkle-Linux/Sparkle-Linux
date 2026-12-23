@@ -6,3 +6,4 @@ deps=""
 build() {
     make PREFIX="$PKG_DIR/usr" install
 }
+

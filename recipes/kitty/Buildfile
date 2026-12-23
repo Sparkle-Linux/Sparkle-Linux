@@ -6,3 +6,4 @@ deps="xxhash"
 build() {
     python3 setup.py linux-package --prefix="$PKG_DIR/usr" --update-check-interval=0 --ignore-book-deps
 }
+
