@@ -1,0 +1,12 @@
+name="hyprland"
+version="0.57.0"
+url="https://github.com/hyprwm/Hyprland/archive/e4783b188d2108892337a4c858d3430001c06e73.tar.gz"
+deps="wayland"
+
+build() {
+    rm -rf subprojects/udis86
+    git clone --depth 1 https://github.com/canihavesomecoffee/udis86.git subprojects/udis86
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}
