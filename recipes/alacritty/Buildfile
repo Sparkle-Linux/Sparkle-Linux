@@ -1,0 +1,11 @@
+name="alacritty"
+version="0.15.1"
+url="https://github.com/alacritty/alacritty/archive/refs/tags/v0.15.1.tar.gz"
+deps=""
+
+build() {
+    cargo build --release --no-default-features --features=wayland,x11
+    install -Dm755 target/release/alacritty "$PKG_DIR/usr/bin/alacritty"
+    install -Dm644 extra/linux/Alacritty.desktop "$PKG_DIR/usr/share/applications/Alacritty.desktop"
+    install -Dm644 extra/logo/alacritty-term.svg "$PKG_DIR/usr/share/icons/hicolor/scalable/apps/Alacritty.svg"
+}

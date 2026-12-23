@@ -1,3 +1,4 @@
+alacritty: brotlicommon brotlidec bzip2 expat fontconfig freetype png16 zlib
 bash: ncurses readline
 btop:
 bubblewrap: libcap
