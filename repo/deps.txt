@@ -1,17 +1,20 @@
-bash: ncurses readline
+bash:
 btop:
-cmatrix: ncurses
+cmatrix:
 dash:
 fastfetch:
 fish:
-flatpak: acl bzip2 curl expat libarchive libcap openssl pcre2 xz zlib zstd
-git: curl expat openssl zlib zstd
-htop: libcap ncurses
+flatpak:
+git:
+htop:
 jq:
 limine:
-nano: bzip2 ncurses xz zlib zstd
-sl: ncurses
-sprk: acl bzip2 curl libarchive openssl xz zlib zstd
+nano:
+ncdu:
+neofetch:
+sl:
+sprk:
 tree:
-wget: gmp gnutls nettle pcre2 zlib
-zsh: gdbm libcap ncurses
+tty-clock:
+wget:
+zsh:
