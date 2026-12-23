@@ -1,8 +1,9 @@
 name="kitty"
 version="0.40.1"
 url="https://github.com/kovidgoyal/kitty/releases/download/v0.40.1/kitty-0.40.1.tar.xz"
-deps=""
+deps="xxhash"
 
 build() {
+    sed -i "s/Symbols NERD Font Mono/monospace/g" setup.py
     python3 setup.py linux-package --prefix="$PKG_DIR/usr" --update-check-interval=0
 }
