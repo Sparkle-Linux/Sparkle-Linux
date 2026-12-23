@@ -1,0 +1,24 @@
+name="zsh"
+version="5.9"
+url="https://github.com/zsh-users/zsh/archive/refs/tags/zsh-5.9.tar.gz"
+deps=""
+
+build() {
+    # Fix compatibility with modern GCC 14/15
+    export CFLAGS="$CFLAGS -Wno-implicit-int -Wno-incompatible-pointer-types"
+
+    ./Util/preconfig
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc/zsh \
+                --enable-etcdir=/etc/zsh \
+                --enable-cap \
+                --enable-gdbm \
+                --disable-doc
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install.bin install.modules install.fns
+}
+
+post_install='
+grep -qxF "/usr/bin/zsh" /etc/shells || echo "/usr/bin/zsh" >> /etc/shells
++
+'
