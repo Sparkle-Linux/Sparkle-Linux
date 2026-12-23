@@ -68,7 +68,7 @@ for pkg_path in sorted(glob.glob(os.path.join(repo_dir, "*.tar.zst"))):
         deps_file = os.path.join(tmp, ".DEPS")
         if os.path.exists(deps_file):
             for token in open(deps_file).read().split():
-                if token != pkg_name:
+                if token != pkg_name and "ld-linux" not in token and token != "cap":
                     deps.add(token)
 
         # Scan all ELF binaries and libraries inside the package
