@@ -1,0 +1,9 @@
+name="fd"
+version="10.2.0"
+url="https://github.com/sharkdp/fd/archive/refs/tags/v10.2.0.tar.gz"
+deps=""
+
+build() {
+    cargo build --release
+    install -Dm755 target/release/fd "$PKG_DIR/usr/bin/fd"
+}

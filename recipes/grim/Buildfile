@@ -1,0 +1,10 @@
+name="grim"
+version="1.4.1"
+url="https://gitlab.freedesktop.org/emersion/grim/-/archive/v1.4.1/grim-v1.4.1.tar.gz"
+deps="wayland"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}
