@@ -67,6 +67,8 @@ while (std::getline (file, mirror))
 	curl_easy_setopt (curl, CURLOPT_URL, (mirror + "/" + pkg_name + ".tar.zst").c_str());
 	pagefile = fopen(pagefilename.c_str(), "wb");
 	if(pagefile) {
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
+		curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, pagefile);
 		result = curl_easy_perform(curl);
 		fclose(pagefile);
@@ -99,9 +101,6 @@ while (std::getline (file, mirror))
 		if (r != ARCHIVE_OK) break;
 		std::string full_dest = "/var/pkg/" + pkg_name + "/" + archive_entry_pathname(entry);
 		archive_entry_set_pathname(entry, full_dest.c_str());
-		archive_write_header(ext, entry);
-		copy_data(a, ext);
-		archive_write_finish_entry(ext);
 		archive_write_header(ext, entry);
 		copy_data(a, ext);
 		archive_write_finish_entry(ext);
