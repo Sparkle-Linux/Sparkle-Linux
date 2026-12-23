@@ -1,2 +1,3 @@
-*Buildfile linguist-language=Shell
+Buildfile linguist-vendored
+**/Buildfile linguist-vendored
 recipes/** linguist-vendored
