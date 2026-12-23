@@ -1,0 +1,9 @@
+name="sprk"
+version="0.1"
+url=""
+
+build() {
+    cd "$OLDPWD"
+    make
+    make DESTDIR="$PKG_DIR" install
+}

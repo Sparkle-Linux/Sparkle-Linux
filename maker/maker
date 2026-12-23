@@ -1,0 +1,45 @@
+#!/bin/bash
+set -e
+
+if [ ! -f "Buildfile" ]; then
+    echo "No Buildfile in current folder!"
+    exit 1
+fi
+
+source ./Buildfile
+
+WORK_DIR="$PWD/work"
+PKG_DIR="$WORK_DIR/pkg"
+SRC_DIR="$WORK_DIR/src"
+OUT_DIR="/tmp/repo"
+
+rm -rf "$WORK_DIR"
+mkdir -p "$PKG_DIR" "$SRC_DIR" "$OUT_DIR"
+
+echo " [1/4] Downloading $name ($version)..."
+cd "$SRC_DIR"
+if [ -n "$url" ]; then
+    ARCHIVE_NAME=$(basename "$url")
+    curl -L "$url" -o "$ARCHIVE_NAME"
+    tar -xf "$ARCHIVE_NAME"
+    cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+fi
+
+echo " [2/4] Compilation..."
+build
+
+echo " [3/4] metadata (deps and hooks)..."
+if [ -n "$deps" ]; then
+    printf "%s\n" $deps > "$PKG_DIR/.DEPS"
+fi
+
+if [ -n "$post_install" ]; then
+    echo "$post_install" > "$PKG_DIR/.POST_INSTALL"
+    chmod +x "$PKG_DIR/.POST_INSTALL"
+fi
+
+echo " [4/4] Archiving $OUT_DIR/$name.tar.zst..."
+tar -I zstd -cf "$OUT_DIR/$name.tar.zst" -C "$PKG_DIR" .
+rm -rf "$WORK_DIR"
+
+echo " Ready! $OUT_DIR/$name.tar.zst"
