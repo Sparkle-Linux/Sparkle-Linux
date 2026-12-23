@@ -17,11 +17,13 @@ lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
 neofetch:
+ripgrep:
 sl: ncurses
 sprk: acl archive bzip2 curl icudata icuuc idn2 libarchive lz4 nghttp2 openssl psl unistring xml2 xz zlib zstd
 tree:
 tty-clock: ncurses
 wget: ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib
+wl-clipboard: ffi wayland wayland-client
 xxhash:
 zlib:
 zsh: gdbm libcap ncurses
