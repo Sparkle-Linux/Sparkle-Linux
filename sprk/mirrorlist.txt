@@ -1,1 +1,1 @@
-https://github.com/Sparkle-Linux/Sparkle-Linux/releases/download/repo-x86_64
+https://github.com/Sparkle-Linux/Sparkle-Linux/releases/download/packages
