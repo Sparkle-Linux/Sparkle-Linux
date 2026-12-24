@@ -1,11 +1,10 @@
 # Sparkle Linux
-## A independent GNU/Linux distributive
+## A lightweight, fast and independent GNU/Linux Distribution based on NOTHING.
 
 ### LiveCD Screenshot:
 <img width="854" height="330" alt="image" src="https://github.com/user-attachments/assets/fda3daed-75bb-4221-a73b-a925ec8aad0b" />
 
 (screenshot from qemu but from real usb drive)
-This distribution is being aimed for perfomance and very low ram usage
 
 ## How to install distro
 1. Download LiveCD
