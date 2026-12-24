@@ -5,8 +5,10 @@ binutils: bfd ctf ctf-nobfd fl gprofng opcodes sframe zlib zstd
 brightnessctl:
 btop:
 bubblewrap: libcap
+busybox:
 cmatrix: ncurses
 coreutils: acl attr glibc gmp libcap openssl
+cpio: glibc
 curl: brotlicommon brotlidec idn2 lber ldap nghttp2 openssl psl sasl2 unistring zlib zstd
 dash:
 fastfetch:
