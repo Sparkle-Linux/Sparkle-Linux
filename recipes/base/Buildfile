@@ -1,0 +1,9 @@
+name="base"
+version="0.2.0"
+url=""
+deps="sparkle-release glibc binutils gcc coreutils util-linux procps-ng kmod iproute2 systemd linux sprk bash dash fish nano less wget curl git fastfetch"
+
+build() {
+    mkdir -p "$PKG_DIR/etc"
+    echo "Sparkle Linux 0.2" > "$PKG_DIR/etc/sparkle-release"
+}

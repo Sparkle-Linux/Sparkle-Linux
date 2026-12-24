@@ -1,4 +1,5 @@
 alacritty: brotlicommon brotlidec bzip2 expat fontconfig freetype png16 zlib
+base: bash binutils coreutils curl dash fastfetch fish gcc git glibc iproute2 kmod less linux nano procps-ng sparkle-release sprk systemd util-linux wget
 bash: ncurses readline
 brightnessctl:
 btop:
@@ -17,7 +18,6 @@ hyprland: absl_base absl_base_cpu_detect absl_city absl_civil_time absl_cord abs
 jq: onig
 less: ncurses
 limine:
-linux: kmod
 lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
