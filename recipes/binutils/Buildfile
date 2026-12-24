@@ -1,0 +1,12 @@
+name="binutils"
+version="2.47"
+url="https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.xz"
+deps="zlib zstd"
+
+build() {
+    mkdir -p build && cd build
+    ../configure --prefix=/usr --sysconfdir=/etc --enable-ld=default --enable-plugins --enable-shared --disable-werror --enable-64-bit-bfd --enable-new-dtags --with-system-zlib --enable-default-hash-style=gnu
+    make tooldir=/usr -j$(nproc)
+    make tooldir=/usr DESTDIR="$PKG_DIR" install
+    rm -f "$PKG_DIR"/usr/lib/lib{bfd,ctf,ctf-nobfd,gprofng,opcodes,sframe}.a
+}

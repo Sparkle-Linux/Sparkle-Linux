@@ -1,5 +1,6 @@
 alacritty: brotlicommon brotlidec bzip2 expat fontconfig freetype png16 zlib
 bash: ncurses readline
+binutils: bfd ctf ctf-nobfd fl gprofng opcodes sframe zlib zstd
 brightnessctl:
 btop:
 bubblewrap: libcap
@@ -17,6 +18,7 @@ hyprland: absl_base absl_base_cpu_detect absl_city absl_civil_time absl_cord abs
 jq: onig
 less: ncurses
 limine:
+linux-api-headers:
 lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses

@@ -1,0 +1,12 @@
+name="linux-api-headers"
+version="7.4"
+url="https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz"
+deps=""
+
+build() {
+    make mrproper
+    make headers
+    find usr/include -type f ! -name "*.h" -delete
+    mkdir -p "$PKG_DIR/usr"
+    cp -rv usr/include "$PKG_DIR/usr/"
+}
