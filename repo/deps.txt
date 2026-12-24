@@ -30,6 +30,7 @@ sprk: acl archive bzip2 curl icudata icuuc idn2 lz4 nghttp2 openssl psl unistrin
 swaybg: blkid brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype gdk_pixbuf gio glib glycin gmodule gobject mount pcre2 pixman png16 seccomp systemd wayland wayland-client x11 xau xcb xcb-render xcb-shm xdmcp xext xrender zlib
 tree:
 tty-clock: ncurses
+util-linux: blkid bzip2 crypt fdisk glibc magic mount ncurses readline smartcols systemd udev uuid xz zlib zstd
 wget: ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib
 wl-clipboard: ffi wayland wayland-client
 xxhash:
