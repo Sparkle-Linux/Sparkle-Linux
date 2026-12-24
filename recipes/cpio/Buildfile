@@ -4,7 +4,7 @@ url="https://ftp.gnu.org/gnu/cpio/cpio-2.15.tar.bz2"
 deps="glibc"
 
 build() {
-    ./configure --prefix=/usr --enable-mt --with-rmt=/usr/libexec/rmt
+    CFLAGS="-O2 -std=gnu17" ./configure --prefix=/usr --enable-mt --with-rmt=/usr/libexec/rmt
     make -j$(nproc)
     make DESTDIR="$PKG_DIR" install
 }
