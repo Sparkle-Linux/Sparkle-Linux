@@ -1,0 +1,9 @@
+name="iproute2"
+version="6.19.0"
+url="https://www.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.19.0.tar.xz"
+deps="glibc"
+
+build() {
+    make NETNS_RUN_DIR=/run/netns -j$(nproc)
+    make SBINDIR=/usr/bin DESTDIR="$PKG_DIR" install
+}
