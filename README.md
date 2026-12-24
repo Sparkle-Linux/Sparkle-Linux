@@ -8,8 +8,9 @@
 
 ## How to install distro
 1. Download LiveCD
-2. Go to LiveCD
-3. Install needed base packages with sprk -S (bootstrap)
+2. Get ISO image to the any drive
+3. Reboot into LiveCD
+4. Install needed base packages with sprk -S (bootstrap) (but right now u can install some packages, distro isnt ready enough with libs but i will solve this later)
 
 # `sprk` - Package Manager
 `sprk` will be actively updating and get more bigger repo in some time.
