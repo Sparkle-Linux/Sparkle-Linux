@@ -27,7 +27,6 @@ sl: ncurses
 slurp: brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype pixman png16 wayland wayland-client wayland-cursor x11 xau xcb xcb-render xcb-shm xdmcp xext xkbcommon xrender zlib
 sprk: acl archive bzip2 curl icudata icuuc idn2 lz4 nghttp2 openssl psl unistring xml2 xz zlib zstd
 swaybg: blkid brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype gdk_pixbuf gio glib glycin gmodule gobject mount pcre2 pixman png16 seccomp systemd wayland wayland-client x11 xau xcb xcb-render xcb-shm xdmcp xext xrender zlib
-systemd: blkid crypt curl fdisk glibc idn2 kmod nghttp2 openssl psl systemd-core systemd-shared unistring util-linux uuid xz zlib zstd
 tree:
 tty-clock: ncurses
 wget: ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib

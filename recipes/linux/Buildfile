@@ -1,0 +1,25 @@
+name="linux"
+version="7.4"
+url="https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz"
+deps="kmod"
+
+build() {
+    make mrproper
+    make x86_64_defconfig
+
+    ./scripts/config --set-str CONFIG_LOCALVERSION "-sparkle"
+    ./scripts/config -e CONFIG_PREEMPT -d CONFIG_PREEMPT_VOLUNTARY -e CONFIG_HZ_1000 -d CONFIG_HZ_250
+    ./scripts/config -e CONFIG_SQUASHFS -e CONFIG_SQUASHFS_ZSTD -e CONFIG_OVERLAY_FS -e CONFIG_TMPFS_POSIX_ACL
+    ./scripts/config -e CONFIG_VIRTIO_PCI -e CONFIG_VIRTIO_BLK -e CONFIG_VIRTIO_NET -e CONFIG_VIRTIO_CONSOLE -e CONFIG_DRM_VIRTIO_GPU
+    ./scripts/config -e CONFIG_BLK_DEV_NVME -e CONFIG_SATA_AHCI -e CONFIG_USB_STORAGE -e CONFIG_USB_XHCI_HCD
+    ./scripts/config -e CONFIG_DRM -e CONFIG_DRM_AMDGPU -e CONFIG_DRM_I915 -e CONFIG_DRM_SIMPLEDRM -e CONFIG_FB_EFI
+    ./scripts/config -e CONFIG_SND -e CONFIG_SND_HDA_INTEL -e CONFIG_BT -e CONFIG_BT_HCIBTUSB
+    make olddefconfig
+
+    make -j$(nproc)
+    mkdir -p "$PKG_DIR/boot" "$PKG_DIR/usr/lib/modules"
+    install -Dm644 arch/x86/boot/bzImage "$PKG_DIR/boot/vmlinuz-7.4.0-sparkle"
+    install -Dm644 System.map "$PKG_DIR/boot/System.map-7.4.0-sparkle"
+    install -Dm644 .config "$PKG_DIR/boot/config-7.4.0-sparkle"
+    make INSTALL_MOD_PATH="$PKG_DIR/usr" modules_install
+}
