@@ -17,6 +17,7 @@ hyprland: absl_base absl_base_cpu_detect absl_city absl_civil_time absl_cord abs
 jq: onig
 less: ncurses
 limine:
+linux: kmod
 lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
