@@ -1,7 +1,7 @@
 name="base"
 version="0.2.0"
 url=""
-deps="ncurses readline sparkle-release glibc binutils gcc coreutils util-linux procps-ng kmod iproute2 systemd linux sprk bash dash fish nano less wget curl git fastfetch"
+deps="shadow ncurses readline sparkle-release glibc binutils gcc coreutils util-linux procps-ng kmod iproute2 systemd linux sprk bash dash fish nano less wget curl git fastfetch"
 
 build() {
     mkdir -p "$PKG_DIR/etc"

@@ -1,5 +1,5 @@
 alacritty: brotlicommon brotlidec bzip2 expat fontconfig freetype png16 zlib
-base: bash binutils coreutils curl dash fastfetch fish gcc git glibc iproute2 kmod less linux nano ncurses procps-ng readline sparkle-release sprk systemd util-linux wget
+base: bash binutils coreutils curl dash fastfetch fish gcc git glibc iproute2 kmod less linux nano ncurses procps-ng readline shadow sparkle-release sprk systemd util-linux wget
 bash: ncurses readline
 binutils: bfd ctf ctf-nobfd fl gprofng opcodes sframe zlib zstd
 brightnessctl:
@@ -35,6 +35,7 @@ playerctl: blkid ffi gio glib gmodule gobject mount pcre2 systemd zlib
 procps-ng: glibc ncurses proc2 systemd
 readline: glibc ncurses
 ripgrep:
+shadow: acl attr crypt glibc pam pam_misc subid systemd
 sl: ncurses
 slurp: brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype pixman png16 wayland wayland-client wayland-cursor x11 xau xcb xcb-render xcb-shm xdmcp xext xkbcommon xrender zlib
 sparkle-release:
