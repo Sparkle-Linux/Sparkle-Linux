@@ -4,7 +4,7 @@
 ### LiveCD Screenshot:
 <img width="854" height="330" alt="image" src="https://github.com/user-attachments/assets/fda3daed-75bb-4221-a73b-a925ec8aad0b" />
 
-(screenshot from qemu but from real usb drive)
+(screenshot from qemu but from real usb drive (In real hardware it eats about 180 mb of ram in neofetch) )
 
 ## How to install distro
 1. Download LiveCD
