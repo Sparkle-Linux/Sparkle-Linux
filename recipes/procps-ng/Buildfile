@@ -1,0 +1,11 @@
+name="procps-ng"
+version="4.0.5"
+url="https://gitlab.com/procps-ng/procps/-/archive/v4.0.5/procps-v4.0.5.tar.gz"
+deps="glibc ncurses"
+
+build() {
+    ./autogen.sh
+    ./configure --prefix=/usr --docdir=/usr/share/doc/procps-ng --disable-static --disable-kill
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

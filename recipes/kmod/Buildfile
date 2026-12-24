@@ -1,0 +1,14 @@
+name="kmod"
+version="34.2"
+url="https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"
+deps="glibc zstd xz zlib openssl"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dmanpages=false -Dzstd=enabled -Dxz=enabled -Dzlib=enabled -Dopenssl=enabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+    mkdir -p "$PKG_DIR/usr/bin"
+    for tool in depmod insmod modinfo modprobe rmmod lsmod; do
+        ln -sf kmod "$PKG_DIR/usr/bin/$tool"
+    done
+}

@@ -1,0 +1,10 @@
+name="coreutils"
+version="9.10"
+url="https://ftp.gnu.org/gnu/coreutils/coreutils-9.10.tar.xz"
+deps="glibc"
+
+build() {
+    FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --enable-no-install-program=kill,uptime
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}
