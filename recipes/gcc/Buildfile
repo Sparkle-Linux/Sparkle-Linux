@@ -1,0 +1,12 @@
+name="gcc"
+version="16.2.0"
+url="https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+deps="glibc binutils zlib zstd"
+
+build() {
+    mkdir -p build && cd build
+    ../configure --prefix=/usr LD=ld --enable-languages=c,c++ --enable-default-pie --enable-default-ssp --enable-multilib --with-multilib-list=m32,m64 --disable-bootstrap --disable-fixincludes --with-system-zlib
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+    ln -sf gcc "$PKG_DIR/usr/bin/cc"
+}
