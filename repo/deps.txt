@@ -14,7 +14,6 @@ git: curl expat idn2 nghttp2 openssl psl unistring zlib zstd
 grim: ffi jpeg pixman png16 wayland wayland-client zlib
 htop: libcap ncurses
 hyprland: absl_base absl_base_cpu_detect absl_city absl_civil_time absl_cord absl_cord_internal absl_cordz_functions absl_cordz_handle absl_cordz_info absl_crc32c absl_crc_cord_state absl_crc_internal absl_debugging_internal absl_decode_rust_punycode absl_demangle_internal absl_demangle_rust absl_examine_stack absl_exponential_biased absl_flags_commandlineflag absl_flags_commandlineflag_internal absl_flags_config absl_flags_internal absl_flags_marshalling absl_flags_private_handle_accessor absl_flags_program_name absl_flags_reflection absl_graphcycles_internal absl_hash absl_hashtablez_sampler absl_int128 absl_kernel_timeout_internal absl_leak_check absl_log_entry absl_log_globals absl_log_internal_check_op absl_log_internal_conditions absl_log_internal_fnmatch absl_log_internal_format absl_log_internal_globals absl_log_internal_log_sink_set absl_log_internal_message absl_log_internal_nullguard absl_log_internal_proto absl_log_internal_structured_proto absl_log_severity absl_log_sink absl_malloc_internal absl_raw_hash_set absl_raw_logging_internal absl_source_location absl_spinlock_wait absl_stacktrace absl_str_format_internal absl_strerror absl_strings absl_strings_internal absl_symbolize absl_synchronization absl_throw_delegate absl_time absl_time_zone absl_tracing_internal absl_utf8_for_code_point absl_vlog_config_internal aom aquamarine blkid brotlicommon brotlidec brotlienc bzip2 cairo cairo-gobject canberra dav1d de265 display-info drm egl eis evdev expat ffi fontconfig freetype fribidi gbm gdk_pixbuf gif gio gldispatch glesv2 glib glx glycin gmodule gobject gomp graphite2 harfbuzz heif hwy hyprcursor hyprgraphics hyprlang hyprtoolkit hyprtoolkit-lua hyprutils hyprwire icudata icuuc iniparser input jpeg jxl jxl_cms jxl_threads lcms2 ltdl lua magic mount mtdev muparser mvec ncurses ogg opengl openssl pango pangocairo pangoft2 pcre2 pixman png16 re2 readline rsvg seat seccomp sharpyuv systemd udev uuid vorbis vorbisfile wayland wayland-client wayland-server webp webpdemux x11 x264 x265 xau xcb xcb-composite xcb-errors xcb-icccm xcb-render xcb-res xcb-shm xcb-xfixes xcursor xdmcp xext xfixes xkbcommon xml2 xrender xz zip zlib zstd
-iproute2: bzip2 elf glibc libcap mnl tirpc xtables xz zlib zstd
 jq: onig
 less: ncurses
 limine:
@@ -30,7 +29,6 @@ sprk: acl archive bzip2 curl icudata icuuc idn2 lz4 nghttp2 openssl psl unistrin
 swaybg: blkid brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype gdk_pixbuf gio glib glycin gmodule gobject mount pcre2 pixman png16 seccomp systemd wayland wayland-client x11 xau xcb xcb-render xcb-shm xdmcp xext xrender zlib
 tree:
 tty-clock: ncurses
-util-linux: blkid bzip2 crypt fdisk glibc magic mount ncurses readline smartcols systemd udev uuid xz zlib zstd
 wget: ffi gmp gnutls idn2 nettle p11-kit pcre2 psl tasn1 unistring uuid zlib
 wl-clipboard: ffi wayland wayland-client
 xxhash:
