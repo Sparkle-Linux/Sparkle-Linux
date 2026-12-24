@@ -12,7 +12,7 @@ dash:
 fastfetch:
 fd:
 fish:
-flatpak: acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bzip2 curl expat ffi fontconfig freetype fuse3 fyaml gdk_pixbuf gio glib glycin gmodule gobject gpg-error gpgme icudata icuuc idn2 json-glib libarchive libcap lz4 mount nghttp2 openssl ostree pcre2 png16 polkit-agent polkit-gobject psl seccomp systemd unistring wayland-client xau xml2 xmlb xz zlib zstd
+flatpak: acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bzip2 curl expat ffi fontconfig freetype fuse3 fyaml gdk_pixbuf gio glib glycin gmodule gobject gpg-error gpgme icudata icuuc idn2 json-glib libcap lz4 mount nghttp2 openssl ostree pcre2 png16 polkit-agent polkit-gobject psl seccomp systemd unistring wayland-client xau xml2 xmlb xz zlib zstd
 gcc: binutils glibc gmp isl linux-gate mpc mpfr zlib zstd
 git: curl expat idn2 nghttp2 openssl psl unistring zlib zstd
 glibc: cns gb isoir165 jis jisx0213 ksc linux-api-headers linux-gate statically
