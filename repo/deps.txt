@@ -1,5 +1,5 @@
 alacritty: brotlicommon brotlidec bzip2 expat fontconfig freetype png16 zlib
-base: bash binutils coreutils curl dash fastfetch fish gcc git glibc iproute2 kmod less linux nano procps-ng sparkle-release sprk systemd util-linux wget
+base: bash binutils coreutils curl dash fastfetch fish gcc git glibc iproute2 kmod less linux nano ncurses procps-ng readline sparkle-release sprk systemd util-linux wget
 bash: ncurses readline
 binutils: bfd ctf ctf-nobfd fl gprofng opcodes sframe zlib zstd
 brightnessctl:
@@ -12,7 +12,7 @@ dash:
 fastfetch:
 fd:
 fish:
-flatpak: acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bzip2 curl expat ffi fontconfig freetype fuse3 fyaml gdk_pixbuf gio glib glycin gmodule gobject gpg-error gpgme icudata icuuc idn2 json-glib libcap lz4 mount nghttp2 openssl ostree pcre2 png16 polkit-agent polkit-gobject psl seccomp systemd unistring wayland-client xau xml2 xmlb xz zlib zstd
+flatpak: acl appstream archive assuan blkid brotlicommon brotlidec bubblewrap bzip2 curl expat ffi fontconfig freetype fuse3 fyaml gdk_pixbuf gio glib glycin gmodule gobject gpg-error gpgme icudata icuuc idn2 json-glib libarchive libcap lz4 mount nghttp2 openssl ostree pcre2 png16 polkit-agent polkit-gobject psl seccomp systemd unistring wayland-client xau xml2 xmlb xz zlib zstd
 gcc: binutils glibc gmp isl linux-gate mpc mpfr zlib zstd
 git: curl expat idn2 nghttp2 openssl psl unistring zlib zstd
 glibc: cns gb isoir165 jis jisx0213 ksc linux-api-headers linux-gate statically
@@ -29,9 +29,11 @@ linux: kmod
 lolcat:
 nano: bzip2 magic ncurses xz zlib zstd
 ncdu: ncurses
+ncurses: formw glibc menuw panelw
 neofetch:
 playerctl: blkid ffi gio glib gmodule gobject mount pcre2 systemd zlib
 procps-ng: glibc ncurses proc2 systemd
+readline: glibc ncurses
 ripgrep:
 sl: ncurses
 slurp: brotlicommon brotlidec bzip2 cairo expat ffi fontconfig freetype pixman png16 wayland wayland-client wayland-cursor x11 xau xcb xcb-render xcb-shm xdmcp xext xkbcommon xrender zlib

@@ -1,0 +1,10 @@
+name="readline"
+version="8.3"
+url="https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz"
+deps="glibc ncurses"
+
+build() {
+    ./configure --prefix=/usr --disable-static --with-curses
+    make SHLIB_LIBS="-lncursesw" -j$(nproc)
+    make SHLIB_LIBS="-lncursesw" DESTDIR="$PKG_DIR" install
+}
