@@ -1,0 +1,19 @@
+name="aquamarine"
+version="0.15.0"
+url="https://github.com/hyprwm/aquamarine/archive/refs/tags/v0.15.0.tar.gz"
+deps="glibc gcc-libs hyprutils wayland wayland-protocols libdrm mesa libglvnd libinput seatd pixman systemd"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    for p in pixman libdrm wayland wayland-protocols libglvnd mesa libevdev mtdev libinput seatd hyprutils; do tar -I zstd -xf /tmp/repo/$p.tar.zst -C "$WORK_DIR/sysroot"; done
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/share/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/lib/cmake/"*/*.cmake 2>/dev/null || true
+    mv "$WORK_DIR/sysroot/usr/bin/wayland-scanner" "$WORK_DIR/sysroot/usr/bin/wayland-scanner.real"
+    printf "#!/bin/sh\nfor a in \"\$@\"; do [ \"\$a\" != \"--strict\" ] && set -- \"\$@\" \"\$a\"; shift; done\nexec \"\$(dirname \"\$0\")/wayland-scanner.real\" \"\$@\"\n" > "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
+    chmod +x "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig:$WORK_DIR/sysroot/usr/share/pkgconfig"
+    export PATH="$WORK_DIR/sysroot/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$WORK_DIR/sysroot/usr/lib:$LD_LIBRARY_PATH"
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$WORK_DIR/sysroot/usr"
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

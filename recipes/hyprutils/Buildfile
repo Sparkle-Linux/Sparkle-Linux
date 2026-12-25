@@ -1,0 +1,10 @@
+name="hyprutils"
+version="0.14.3"
+url="https://github.com/hyprwm/hyprutils/archive/refs/tags/v0.14.3.tar.gz"
+deps="glibc gcc-libs pixman"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

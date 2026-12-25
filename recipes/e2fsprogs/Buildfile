@@ -1,0 +1,15 @@
+name="e2fsprogs"
+version="1.47.4"
+url="https://github.com/tytso/e2fsprogs/archive/refs/tags/v1.47.4.tar.gz"
+deps="glibc util-linux"
+
+build() {
+    mkdir -p build && cd build
+    ../configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --enable-elf-shlibs --disable-libblkid --disable-libuuid --disable-uuidd --disable-fsck
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install install-libs
+    for fs in ext2 ext3 ext4; do
+        rm -f "$PKG_DIR/usr/bin/mkfs.$fs"
+        ln -sf mke2fs "$PKG_DIR/usr/bin/mkfs.$fs"
+    done
+}

@@ -1,10 +1,10 @@
 name="systemd"
-version="259"
-url="https://github.com/systemd/systemd/archive/refs/tags/v259.tar.gz"
-deps="glibc util-linux kmod zstd xz zlib"
+version="263"
+url="https://github.com/systemd/systemd/archive/refs/tags/v263.tar.gz"
+deps="glibc util-linux kmod zstd xz zlib linux-pam"
 
 build() {
-    meson setup build --prefix=/usr --buildtype=release -Dwerror=false -Dc_args="-Wno-error=override-init" -Dp11kit=disabled -Dopenssl=disabled -Ddefault-dnssec=no -Dfirstboot=false -Dinstall-tests=false -Dldconfig=false -Dman=disabled -Dhtml=disabled -Dsysusers=false -Drpmmacrosdir=no -Dhomed=disabled -Duserdb=false -Dmode=release -Dpam=disabled -Dbootloader=disabled
+    meson setup build --prefix=/usr --buildtype=release -Dwerror=false -Dc_args="-Wno-error=override-init" -Dp11kit=disabled -Dopenssl=disabled -Ddefault-dnssec=no -Dfirstboot=false -Dinstall-tests=false -Dldconfig=false -Dman=disabled -Dhtml=disabled -Dsysusers=false -Drpmmacrosdir=no -Dhomed=disabled -Duserdb=false -Dmode=release -Dpam=enabled -Dbootloader=disabled -Dukify=disabled
     ninja -C build -j$(nproc)
     DESTDIR="$PKG_DIR" ninja -C build install
 }

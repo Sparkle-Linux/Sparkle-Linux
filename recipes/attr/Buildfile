@@ -1,0 +1,10 @@
+name="attr"
+version="2.5.2"
+url="http://deb.debian.org/debian/pool/main/a/attr/attr_2.5.2.orig.tar.xz"
+deps="glibc"
+
+build() {
+    ./configure --prefix=/usr --disable-static --sysconfdir=/etc
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

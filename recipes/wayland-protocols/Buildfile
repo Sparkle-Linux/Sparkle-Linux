@@ -1,0 +1,16 @@
+name="wayland-protocols"
+version="1.47"
+url="https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.47/downloads/wayland-protocols-1.47.tar.xz"
+deps="wayland"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/wayland.tar.zst -C "$WORK_DIR/sysroot"
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig"
+    export PATH="$WORK_DIR/sysroot/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$WORK_DIR/sysroot/usr/lib:$LD_LIBRARY_PATH"
+    meson setup build --prefix=/usr --buildtype=release -Dtests=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

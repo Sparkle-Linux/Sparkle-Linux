@@ -1,0 +1,10 @@
+name="pixman"
+version="0.46.4"
+url="https://xorg.freedesktop.org/releases/individual/lib/pixman-0.46.4.tar.xz"
+deps="glibc"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dtests=disabled -Ddemos=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

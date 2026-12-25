@@ -1,0 +1,10 @@
+name="libdrm"
+version="2.4.134"
+url="https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz"
+deps="glibc systemd"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dtests=false -Dudev=true -Dvalgrind=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

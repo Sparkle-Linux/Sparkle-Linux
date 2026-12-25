@@ -1,0 +1,16 @@
+name="sudo"
+version="1.9.17p2"
+url="https://github.com/sudo-project/sudo/releases/download/v1.9.17p2/sudo-1.9.17p2.tar.gz"
+deps="glibc linux-pam"
+
+build() {
+    ./configure --prefix=/usr --libexecdir=/usr/lib --with-secure-path --with-env-editor --with-passprompt="[sudo] password for %p: " --with-pam --disable-openssl
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" INSTALL_OWNER="" install
+    chmod 4755 "$PKG_DIR/usr/bin/sudo"
+    cp -a "$PKG_DIR/usr/lib/sudo/libsudo_util.so"* "$PKG_DIR/usr/lib/"
+    mkdir -p "$PKG_DIR/etc/sudoers.d" "$PKG_DIR/etc/pam.d"
+    printf "%s\n" "%wheel ALL=(ALL:ALL) ALL" > "$PKG_DIR/etc/sudoers.d/wheel"
+    chmod 440 "$PKG_DIR/etc/sudoers.d/wheel"
+    printf "%s\n" "auth      include   system-auth" "account   include   system-auth" "password  include   system-auth" "session   include   system-auth" > "$PKG_DIR/etc/pam.d/sudo"
+}

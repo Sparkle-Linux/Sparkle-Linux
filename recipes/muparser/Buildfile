@@ -1,0 +1,10 @@
+name="muparser"
+version="2.3.5"
+url="https://github.com/beltoforion/muparser/archive/refs/tags/v2.3.5.tar.gz"
+deps="glibc gcc-libs"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DENABLE_SAMPLES=OFF -DENABLE_OPENMP=OFF
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

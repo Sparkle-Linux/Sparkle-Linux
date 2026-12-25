@@ -1,0 +1,10 @@
+name="wayland"
+version="1.24.0"
+url="https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.24.0/downloads/wayland-1.24.0.tar.xz"
+deps="glibc libxml2 expat libffi"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Ddocumentation=false -Dtests=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

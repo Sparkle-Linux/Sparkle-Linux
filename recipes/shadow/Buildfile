@@ -1,12 +1,12 @@
 name="shadow"
-version="4.17.4"
-url="https://github.com/shadow-maint/shadow/releases/download/4.17.4/shadow-4.17.4.tar.xz"
-deps="glibc"
+version="4.20.5"
+url="https://github.com/shadow-maint/shadow/releases/download/4.20.5/shadow-4.20.5.tar.xz"
+deps="glibc linux-pam"
 
 build() {
     sed -i "s/groups\$(EXEEXT) //" src/Makefile.in
     find man -name Makefile.in -exec sed -i "s/groups\.1 / /" {} +
-    ./configure --sysconfdir=/etc --disable-static --with-group-name-max-length=32 --without-libbsd
+    ./configure --sysconfdir=/etc --disable-static --with-group-name-max-length=32 --without-libbsd --with-libpam
     make -j$(nproc)
     make DESTDIR="$PKG_DIR" exec_prefix=/usr install
 }

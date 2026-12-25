@@ -1,0 +1,19 @@
+name="mesa"
+version="26.3.1"
+url="https://archive.mesa3d.org/mesa-26.3.1.tar.xz"
+deps="glibc gcc-libs libdrm wayland wayland-protocols libglvnd expat zlib zstd"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    for p in libdrm wayland wayland-protocols libglvnd; do tar -I zstd -xf /tmp/repo/$p.tar.zst -C "$WORK_DIR/sysroot"; done
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/share/pkgconfig/"*.pc 2>/dev/null || true
+    mv "$WORK_DIR/sysroot/usr/bin/wayland-scanner" "$WORK_DIR/sysroot/usr/bin/wayland-scanner.real"
+    printf "#!/bin/sh\nfor a in \"\$@\"; do [ \"\$a\" != \"--strict\" ] && set -- \"\$@\" \"\$a\"; shift; done\nexec \"\$(dirname \"\$0\")/wayland-scanner.real\" \"\$@\"\n" > "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
+    chmod +x "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig:$WORK_DIR/sysroot/usr/share/pkgconfig"
+    export PATH="$WORK_DIR/sysroot/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$WORK_DIR/sysroot/usr/lib:$LD_LIBRARY_PATH"
+    meson setup build --prefix=/usr --buildtype=release -Dplatforms=wayland -Dgallium-drivers=softpipe,virgl,radeonsi,nouveau -Dvulkan-drivers=[] -Dgbm=enabled -Degl=enabled -Dgles2=enabled -Dglx=disabled -Dllvm=disabled -Dglvnd=enabled -Dvalgrind=disabled -Dlibunwind=disabled -Dlmsensors=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

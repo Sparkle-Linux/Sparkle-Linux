@@ -1,0 +1,9 @@
+name="ca-certificates"
+version="2026.12"
+deps=""
+
+build() {
+    mkdir -p "$PKG_DIR/etc/ssl/certs"
+    curl -fL "https://curl.se" -o "$PKG_DIR/etc/ssl/certs/ca-certificates.crt"
+    ln -sf ca-certificates.crt "$PKG_DIR/etc/ssl/certs/ca-bundle.crt"
+}

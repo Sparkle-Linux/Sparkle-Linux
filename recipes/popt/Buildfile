@@ -1,0 +1,12 @@
+name="popt"
+version="1.19"
+url="https://github.com/rpm-software-management/popt/archive/refs/tags/popt-1.19-release.tar.gz"
+deps="glibc"
+post_install="ldconfig"
+
+build() {
+    ./autogen.sh || autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

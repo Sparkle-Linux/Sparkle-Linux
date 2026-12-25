@@ -1,0 +1,10 @@
+name="freetype"
+version="2.15.0"
+url="https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz"
+deps="glibc zlib bzip2"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dharfbuzz=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

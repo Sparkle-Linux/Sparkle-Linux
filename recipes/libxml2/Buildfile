@@ -1,0 +1,10 @@
+name="libxml2"
+version="2.15.1"
+url="https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.1.tar.xz"
+deps="glibc zlib xz"
+
+build() {
+    ./configure --prefix=/usr --disable-static --with-history --without-python
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

@@ -1,0 +1,10 @@
+name="parted"
+version="3.6"
+url="https://ftpmirror.gnu.org/parted/parted-3.6.tar.xz"
+deps="glibc util-linux readline ncurses"
+
+build() {
+    CFLAGS="-O2 -std=gnu17" ./configure --prefix=/usr --disable-static --disable-device-mapper
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

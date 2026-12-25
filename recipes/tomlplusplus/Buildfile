@@ -1,0 +1,10 @@
+name="tomlplusplus"
+version="3.4.0"
+url="https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz"
+deps="glibc gcc-libs"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dbuild_tests=false -Dbuild_examples=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

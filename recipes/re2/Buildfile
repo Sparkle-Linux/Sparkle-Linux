@@ -1,0 +1,13 @@
+name="re2"
+version="2025-08-12"
+url="https://github.com/google/re2/archive/refs/tags/2025-08-12.tar.gz"
+deps="glibc gcc-libs abseil-cpp"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/abseil-cpp.tar.zst -C "$WORK_DIR/sysroot"
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/lib/cmake/absl/"*.cmake 2>/dev/null || true
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_PREFIX_PATH="$WORK_DIR/sysroot/usr"
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

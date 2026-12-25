@@ -1,0 +1,10 @@
+name="libxau"
+version="1.0.12"
+url="https://www.x.org/archive/individual/lib/libXau-1.0.12.tar.xz"
+deps="glibc"
+
+build() {
+    ./configure --prefix=/usr --disable-static
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

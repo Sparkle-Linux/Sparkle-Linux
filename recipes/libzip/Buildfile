@@ -1,0 +1,10 @@
+name="libzip"
+version="1.11.4"
+url="https://github.com/nih-at/libzip/releases/download/v1.11.4/libzip-1.11.4.tar.xz"
+deps="glibc zlib zstd xz bzip2 openssl"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

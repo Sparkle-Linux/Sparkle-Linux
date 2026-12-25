@@ -1,0 +1,10 @@
+name="libdisplay-info"
+version="0.3.0"
+url="https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/0.3.0/libdisplay-info-0.3.0.tar.gz"
+deps="glibc"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

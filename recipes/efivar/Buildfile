@@ -1,0 +1,10 @@
+name="efivar"
+version="39"
+url="https://github.com/rhboot/efivar/archive/refs/tags/39.tar.gz"
+deps="glibc"
+post_install="ldconfig"
+
+build() {
+    make -j$(nproc) SUBDIRS="src" ERRORS=""
+    make DESTDIR="$PKG_DIR" PREFIX=/usr LIBDIR=/usr/lib SUBDIRS="src" install
+}

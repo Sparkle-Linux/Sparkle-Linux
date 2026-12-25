@@ -1,0 +1,17 @@
+name="fontconfig"
+version="2.18.2"
+url="https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.2/fontconfig-2.18.2.tar.gz"
+deps="glibc freetype expat"
+post_install="fc-cache -f"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/freetype.tar.zst -C "$WORK_DIR/sysroot"
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig"
+    export CFLAGS="-O2 -I$WORK_DIR/sysroot/usr/include/freetype2"
+    export LDFLAGS="-L$WORK_DIR/sysroot/usr/lib -Wl,-rpath-link,$WORK_DIR/sysroot/usr/lib"
+    meson setup build --prefix=/usr --buildtype=release -Ddoc=disabled -Dtests=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

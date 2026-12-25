@@ -1,0 +1,11 @@
+name="openssl"
+version="4.1.0"
+url="https://github.com/openssl/openssl/releases/download/openssl-4.1.0/openssl-4.1.0.tar.gz"
+deps="glibc zlib"
+
+build() {
+    ./Configure linux-x86_64 --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install_sw
+    rm -f "$PKG_DIR/usr/lib/"*.a
+}

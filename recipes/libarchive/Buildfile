@@ -1,0 +1,10 @@
+name="libarchive"
+version="3.8.5"
+url="https://github.com/libarchive/libarchive/releases/download/v3.8.5/libarchive-3.8.5.tar.xz"
+deps="glibc zlib bzip2 xz zstd acl attr expat libxml2"
+
+build() {
+    ./configure --prefix=/usr --disable-static --without-nettle --without-openssl
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

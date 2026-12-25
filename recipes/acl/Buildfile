@@ -1,0 +1,10 @@
+name="acl"
+version="2.3.2"
+url="http://deb.debian.org/debian/pool/main/a/acl/acl_2.3.2.orig.tar.xz"
+deps="glibc attr"
+
+build() {
+    ./configure --prefix=/usr --disable-static
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

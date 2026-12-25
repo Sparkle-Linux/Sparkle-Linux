@@ -1,0 +1,10 @@
+name="seatd"
+version="0.9.3"
+url="https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.3.tar.gz"
+deps="glibc systemd"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dlibseat-logind=systemd -Dlibseat-builtin=enabled -Dman-pages=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

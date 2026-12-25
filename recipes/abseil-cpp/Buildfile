@@ -1,0 +1,10 @@
+name="abseil-cpp"
+version="20250814.1"
+url="https://github.com/abseil/abseil-cpp/archive/refs/tags/20250814.1.tar.gz"
+deps="glibc gcc-libs"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DABSL_BUILD_TESTING=OFF -DABSL_PROPAGATE_CXX_STD=ON
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

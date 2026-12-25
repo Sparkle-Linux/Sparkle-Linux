@@ -1,0 +1,10 @@
+name="libglvnd"
+version="1.7.0"
+url="https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-v1.7.0.tar.gz"
+deps="glibc"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dx11=disabled -Dglx=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

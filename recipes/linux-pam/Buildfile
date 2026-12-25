@@ -1,0 +1,14 @@
+name="linux-pam"
+version="1.7.4"
+url="https://github.com/linux-pam/linux-pam/releases/download/v1.7.4/Linux-PAM-1.7.4.tar.xz"
+deps="glibc"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Ddocs=disabled -Dselinux=disabled -Daudit=disabled -Deconf=disabled -Dlogind=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+    chmod 4755 "$PKG_DIR/usr/sbin/unix_chkpwd"
+    mkdir -p "$PKG_DIR/etc/pam.d"
+    printf "%s\n" "auth      required  pam_unix.so" "account   required  pam_unix.so" "password  required  pam_unix.so" "session   required  pam_unix.so" > "$PKG_DIR/etc/pam.d/system-auth"
+    printf "%s\n" "auth      include   system-auth" "account   include   system-auth" "password  include   system-auth" "session   include   system-auth" > "$PKG_DIR/etc/pam.d/other"
+}

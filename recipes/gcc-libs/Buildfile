@@ -1,0 +1,10 @@
+name="gcc-libs"
+version="16.2.0"
+deps="glibc"
+
+build() {
+    mkdir -p "$PKG_DIR/usr/lib"
+    for lib in libstdc++.so libgcc_s.so libatomic.so; do
+        find /var/pkg/gcc/usr/lib64 /usr/lib -maxdepth 1 -name "${lib}*" -exec cp -a {} "$PKG_DIR/usr/lib/" \; 2>/dev/null || true
+    done
+}

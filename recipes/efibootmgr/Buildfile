@@ -1,0 +1,16 @@
+name="efibootmgr"
+version="18"
+url="https://github.com/rhboot/efibootmgr/archive/refs/tags/18.tar.gz"
+deps="glibc efivar popt"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/efivar.tar.zst -C "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/popt.tar.zst -C "$WORK_DIR/sysroot"
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig"
+    export CFLAGS="-O2 -I$WORK_DIR/sysroot/usr/include -I$WORK_DIR/sysroot/usr/include/efivar"
+    export LDFLAGS="-L$WORK_DIR/sysroot/usr/lib -Wl,-rpath-link,$WORK_DIR/sysroot/usr/lib"
+    make -j$(nproc) EFIDIR="sparkle" EFI_LOADER="BOOTX64.EFI" ERRORS=""
+    make DESTDIR="$PKG_DIR" PREFIX=/usr sbindir=/usr/bin EFIDIR="sparkle" EFI_LOADER="BOOTX64.EFI" install
+}

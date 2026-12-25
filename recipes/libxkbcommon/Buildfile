@@ -1,0 +1,17 @@
+name="libxkbcommon"
+version="1.13.3"
+url="https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.3.tar.gz"
+deps="glibc wayland wayland-protocols libxml2"
+
+build() {
+    mkdir -p "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/wayland.tar.zst -C "$WORK_DIR/sysroot"
+    tar -I zstd -xf /tmp/repo/wayland-protocols.tar.zst -C "$WORK_DIR/sysroot"
+    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/share/pkgconfig/"*.pc 2>/dev/null || true
+    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig:$WORK_DIR/sysroot/usr/share/pkgconfig"
+    export PATH="$WORK_DIR/sysroot/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$WORK_DIR/sysroot/usr/lib:$LD_LIBRARY_PATH"
+    meson setup build --prefix=/usr --buildtype=release -Denable-docs=false -Denable-x11=false -Denable-bash-completion=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

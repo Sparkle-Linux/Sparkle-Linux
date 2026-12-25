@@ -1,0 +1,10 @@
+name="libpng"
+version="1.6.53"
+url="https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.53.tar.gz"
+deps="glibc zlib"
+
+build() {
+    ./configure --prefix=/usr --disable-static
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}
