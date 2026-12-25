@@ -1,5 +1,7 @@
 # Sparkle Linux
 ## A lightweight, fast and independent GNU/Linux Distribution based on NOTHING.
+### Screenshot:
+<img width="1255" height="438" alt="screenshot" src="https://github.com/user-attachments/assets/468619bb-22ef-4d8b-a3ad-637802aff5ec" />
 
 ### LiveCD Screenshot:
 <img width="854" height="330" alt="image" src="https://github.com/user-attachments/assets/fda3daed-75bb-4221-a73b-a925ec8aad0b" />
