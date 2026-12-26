@@ -1,0 +1,15 @@
+name="bzip2"
+version="1.0.8"
+url="https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+deps="glibc"
+
+build() {
+    sed -i "s@\(ln -s -f \)\$(PREFIX)/bin/@\1@" Makefile
+    make -f Makefile-libbz2_so -j$(nproc)
+    make clean
+    make -j$(nproc)
+    make PREFIX="$PKG_DIR/usr" install
+    cp -av libbz2.so* "$PKG_DIR/usr/lib/"
+    ln -sf libbz2.so.1.0.8 "$PKG_DIR/usr/lib/libbz2.so"
+    rm -f "$PKG_DIR/usr/lib/libbz2.a"
+}

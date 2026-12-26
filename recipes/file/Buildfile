@@ -1,0 +1,10 @@
+name="file"
+version="5.46"
+url="https://astron.com/pub/file/file-5.46.tar.gz"
+deps="glibc zlib bzip2 xz zstd"
+
+build() {
+    ./configure --prefix=/usr --disable-static
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

@@ -1,0 +1,10 @@
+name="pcre2"
+version="10.47"
+url="https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2"
+deps="glibc zlib bzip2"
+
+build() {
+    ./configure --prefix=/usr --disable-static --enable-unicode --enable-jit --enable-pcre2-16 --enable-pcre2-32
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

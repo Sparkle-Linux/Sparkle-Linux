@@ -1,0 +1,10 @@
+name="lz4"
+version="1.10.0"
+url="https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
+deps="glibc"
+
+build() {
+    make PREFIX=/usr -j$(nproc)
+    make PREFIX=/usr DESTDIR="$PKG_DIR" install
+    rm -f "$PKG_DIR/usr/lib/"*.a
+}

@@ -1,6 +1,16 @@
 #!/bin/bash
 set -e
 
+PUSH=0
+RELEASE_TAG="${RELEASE_TAG:-packages}"
+REPO="Sparkle-Linux/Sparkle-Linux"
+
+for arg in "$@"; do
+    case "$arg" in
+        --push) PUSH=1 ;;
+    esac
+done
+
 if [ ! -f "Buildfile" ]; then
     echo "No Buildfile in current folder!"
     exit 1
@@ -11,35 +21,146 @@ source ./Buildfile
 WORK_DIR="$PWD/work"
 PKG_DIR="$WORK_DIR/pkg"
 SRC_DIR="$WORK_DIR/src"
+CACHE_DIR="/tmp/src-cache"
 OUT_DIR="/tmp/repo"
 
 rm -rf "$WORK_DIR"
-mkdir -p "$PKG_DIR" "$SRC_DIR" "$OUT_DIR"
+mkdir -p "$PKG_DIR" "$SRC_DIR" "$CACHE_DIR" "$OUT_DIR"
 
-echo " [1/4] Downloading $name ($version)..."
+echo " [1/5] Downloading $name ($version)..."
 cd "$SRC_DIR"
 if [ -n "$url" ]; then
     ARCHIVE_NAME=$(basename "$url")
-    curl -L "$url" -o "$ARCHIVE_NAME"
-    tar -xf "$ARCHIVE_NAME"
+    if [ ! -f "$CACHE_DIR/$ARCHIVE_NAME" ]; then
+        curl -fL "$url" -o "$CACHE_DIR/$ARCHIVE_NAME"
+    fi
+    tar -xf "$CACHE_DIR/$ARCHIVE_NAME"
     cd "$(find . -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 fi
 
-echo " [2/4] Compilation..."
+echo " [2/5] Compilation..."
 build
 
-echo " [3/4] metadata (deps and hooks)..."
-if [ -n "$deps" ]; then
-    printf "%s\n" $deps > "$PKG_DIR/.DEPS"
-fi
+echo " [3/5] Resolving dependencies & metadata..."
+python3 - "$PKG_DIR" "$name" "$deps" "$OUT_DIR/deps.txt" << 'PYEOF'
+import os, re, sys, subprocess
+
+pkg_dir, pkg_name, manual_deps_raw, deps_index_path = sys.argv[1:5]
+
+BASE_GLIBC = {
+    "libc.so", "libm.so", "libpthread.so", "libdl.so",
+    "librt.so", "libresolv.so", "libutil.so", "libanl.so",
+    "libnss_files.so", "libnss_dns.so", "libcrypt.so", "libcrypt.so"
+}
+
+RUNTIME_DEPS = {
+    "flatpak": ["bubblewrap"],
+    "gcc": ["binutils", "linux-api-headers"],
+}
+
+def resolve_pkg_from_so(so_name, so_path):
+    if so_path and os.path.exists(so_path):
+        real = os.path.realpath(so_path)
+        if real.startswith("/var/pkg/"):
+            parts = real.split("/")
+            if len(parts) >= 4:
+                p = parts[3]
+                if p == "gcc" and ("libstdc++" in so_name or "libgcc_s" in so_name or "libatomic" in so_name):
+                    return "gcc-libs"
+                return p
+
+    base = so_name.split(".so")[0]
+    if base + ".so" in BASE_GLIBC or "ld-linux" in so_name or so_name.startswith("linux-vdso"):
+        return None
+    if base in ("libgcc_s", "libstdc++", "libatomic"):
+        return "gcc-libs"
+    if base in ("libssl", "libcrypto"):
+        return "openssl"
+    if base in ("libncurses", "libncursesw", "libtinfo", "libtinfow", "libpanel", "libmenu", "libform"):
+        return "ncurses"
+    if base in ("libreadline", "libhistory"):
+        return "readline"
+    if base in ("libhogweed", "libnettle"):
+        return "nettle"
+    if base == "libcap":
+        return "libcap"
+    if base == "libz":
+        return "zlib"
+    if base == "liblzma":
+        return "xz"
+    if base == "libbz2":
+        return "bzip2"
+    if base.startswith("libpcre2"):
+        return "pcre2"
+    if base.startswith("libpcre"):
+        return "pcre"
+    if base.startswith("libpam"):
+        return "linux-pam"
+
+    name = base[3:] if base.startswith("lib") else base
+    name = re.sub(r"[-_][0-9]+(\.[0-9]+)*$", "", name)
+    return name.lower() if name else None
+
+deps = set(RUNTIME_DEPS.get(pkg_name, []))
+for token in manual_deps_raw.split():
+    if token and token != pkg_name:
+        deps.add(token)
+
+for root, _, files in os.walk(pkg_dir):
+    for f in files:
+        fp = os.path.join(root, f)
+        if os.path.islink(fp) or not os.path.isfile(fp):
+            continue
+        with open(fp, "rb") as bf:
+            if bf.read(4) != b"\x7fELF":
+                continue
+        out = subprocess.run(["ldd", fp], capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            parts = line.strip().split()
+            if not parts or parts[0] == "statically":
+                continue
+            so_name = parts[0]
+            so_path = parts[2] if len(parts) >= 3 and parts[1] == "=>" and parts[2].startswith("/") else None
+            dep_pkg = resolve_pkg_from_so(so_name, so_path)
+            if dep_pkg and dep_pkg != pkg_name:
+                deps.add(dep_pkg)
+
+deps_sorted = sorted(deps)
+deps_str = " ".join(deps_sorted)
+print(f"   -> Detected deps for {pkg_name}: {deps_str or '(none)'}")
+
+if deps_sorted:
+    with open(os.path.join(pkg_dir, ".DEPS"), "w") as df:
+        df.write("\n".join(deps_sorted) + "\n")
+
+# Обновляем строку пакета в общем /tmp/repo/deps.txt
+entries = {}
+if os.path.exists(deps_index_path):
+    with open(deps_index_path) as f:
+        for line in f:
+            line = line.strip()
+            if ":" in line:
+                k, v = line.split(":", 1)
+                entries[k.strip()] = v.strip()
+
+entries[pkg_name] = deps_str
+with open(deps_index_path, "w") as f:
+    for k in sorted(entries):
+        f.write(f"{k}: {entries[k]}\n" if entries[k] else f"{k}:\n")
+PYEOF
 
 if [ -n "$post_install" ]; then
     echo "$post_install" > "$PKG_DIR/.POST_INSTALL"
     chmod +x "$PKG_DIR/.POST_INSTALL"
 fi
 
-echo " [4/4] Archiving $OUT_DIR/$name.tar.zst..."
+echo " [4/5] Archiving $OUT_DIR/$name.tar.zst..."
 tar -I zstd -cf "$OUT_DIR/$name.tar.zst" -C "$PKG_DIR" .
 rm -rf "$WORK_DIR"
+
+if [ "$PUSH" -eq 1 ]; then
+    echo " [5/5] Uploading $name.tar.zst and deps.txt to GitHub Release ($RELEASE_TAG)..."
+    gh release upload "$RELEASE_TAG" "$OUT_DIR/$name.tar.zst" "$OUT_DIR/deps.txt" --repo "$REPO" --clobber
+fi
 
 echo " Ready! $OUT_DIR/$name.tar.zst"

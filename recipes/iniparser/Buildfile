@@ -1,0 +1,10 @@
+name="iniparser"
+version="4.2.6"
+url="https://github.com/ndevilla/iniparser/archive/refs/tags/v4.2.6.tar.gz"
+deps="glibc"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_DOCS=OFF
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

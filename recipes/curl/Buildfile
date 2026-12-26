@@ -1,11 +1,10 @@
 name="curl"
 version="8.18.0"
 url="https://curl.se/download/curl-8.18.0.tar.xz"
-deps="openssl zlib zstd"
+deps="glibc openssl nghttp2 libidn2 zlib zstd"
 
 build() {
-    ./configure --prefix=/usr --with-openssl --with-zlib --with-zstd --without-libpsl --disable-static
+    ./configure --prefix=/usr --disable-static --with-openssl --with-nghttp2 --with-libidn2 --disable-ldap --disable-ldaps --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt
     make -j$(nproc)
     make DESTDIR="$PKG_DIR" install
 }
-

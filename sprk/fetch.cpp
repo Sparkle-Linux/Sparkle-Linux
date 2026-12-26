@@ -13,7 +13,7 @@
 #include <archive_entry.h>
 #include "install.hpp"
 #include <sys/mount.h>
-const std::string SPRK_VERSION = "0.2.0";
+const std::string SPRK_VERSION = "0.2.1";
 namespace fs = std::filesystem;
 using DepMap = std::unordered_map<std::string, std::vector<std::string>>;
 

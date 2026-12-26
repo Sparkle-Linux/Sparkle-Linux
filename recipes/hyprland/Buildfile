@@ -1,25 +1,11 @@
 name="hyprland"
 version="0.57.0"
-url="https://github.com/hyprwm/Hyprland/archive/refs/tags/v0.57.0.tar.gz"
-deps="glibc gcc-libs hyprutils hyprlang hyprcursor hyprgraphics aquamarine hyprtoolkit wayland wayland-protocols libxkbcommon libdrm mesa libglvnd libinput libeis seatd cairo pango pixman harfbuzz freetype fontconfig lcms2 abseil-cpp re2 muparser lua systemd"
+url="https://github.com/hyprwm/Hyprland/releases/download/v0.57.0/source-v0.57.0.tar.gz"
+deps="glibc gcc-libs hyprutils hyprlang hyprcursor hyprgraphics hyprtoolkit hyprwire aquamarine wayland wayland-protocols libxkbcommon libinput libdrm mesa pixman cairo pango fontconfig freetype harfbuzz lua muparser re2 abseil-cpp uuid seatd systemd sdbus-cpp libxcursor iniparser"
 
 build() {
-    mkdir -p "$WORK_DIR/sysroot"
-    for p in pixman freetype fontconfig harfbuzz cairo pango libdrm wayland wayland-protocols libglvnd mesa libxkbcommon libevdev mtdev libinput libeis seatd lcms2 abseil-cpp re2 muparser lua libzip tomlplusplus libjpeg-turbo libwebp hyprutils hyprlang hyprcursor hyprgraphics aquamarine hyprtoolkit hyprwayland-scanner; do
-        tar -I zstd -xf /tmp/repo/$p.tar.zst -C "$WORK_DIR/sysroot"
-    done
-    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/share/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/lib/cmake/"*/*.cmake 2>/dev/null || true
-    mv "$WORK_DIR/sysroot/usr/bin/wayland-scanner" "$WORK_DIR/sysroot/usr/bin/wayland-scanner.real"
-    printf "#!/bin/sh\nfor a in \"\$@\"; do [ \"\$a\" != \"--strict\" ] && set -- \"\$@\" \"\$a\"; shift; done\nexec \"\$(dirname \"\$0\")/wayland-scanner.real\" \"\$@\"\n" > "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
-    chmod +x "$WORK_DIR/sysroot/usr/bin/wayland-scanner"
-    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig:$WORK_DIR/sysroot/usr/share/pkgconfig"
-    export PATH="$WORK_DIR/sysroot/usr/bin:$PATH"
-    export LD_LIBRARY_PATH="$WORK_DIR/sysroot/usr/lib:$LD_LIBRARY_PATH"
-    GH_URL="https://github.com"
-    rm -rf subprojects/udis86
-    git clone --depth 1 "$GH_URL/canihavesomecoffee/udis86.git" subprojects/udis86
-    sed -i "s/interface=\"hyprpaper_wallpaper_application_error\"/interface=\"applying_error\"/g" hyprctl/hw-protocols/hyprpaper_core.xml
-    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DNO_XWAYLAND=ON -DCMAKE_CXX_FLAGS="-include limits.h" -DCMAKE_EXE_LINKER_FLAGS="-L$WORK_DIR/sysroot/usr/lib -lhyprtoolkit-lua" -DCMAKE_PREFIX_PATH="$WORK_DIR/sysroot/usr"
+    find . -name "hyprpaper_core.xml" -exec sed -i "s/hyprpaper_wallpaper_application_error/applying_error/g" {} +
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DNO_XWAYLAND=ON -DBUILD_TESTING=OFF
     cmake --build build -j$(nproc)
     DESTDIR="$PKG_DIR" cmake --install build
 }
