@@ -19,5 +19,11 @@
 `sprk` will be actively updating and get more bigger repo in some time.
 This is my first project on C++ and i can do some mistakes, so you can open Issue and help me out optimize and get my code very fast and clean.
 
+# `maker` - in short - automized make with Buildfiles (alt. PKGBuild)
+
+`maker` is a simple bash utility that will:
+- Download and compile package based on Buildfile options
+- archive package and install it into /var/pkg
+
 And if you want to get News go to discord server link below:
 https://discord.gg/Hn6KAGcjtX
