@@ -1,4 +1,5 @@
 #include "install.hpp"
+#include <system_error>
 #include <filesystem>
 #include <iostream>
 #include <cstdlib>
@@ -22,12 +23,13 @@ void install_package(const std::string& pkg_name, const std::string& root_dir) {
         // Target path inside the bootstrapped system (without root_dir prefix)
         fs::path link_target = internal_pkg_dir / rel;
 
-        if (entry.is_directory()) {
-            fs::create_directories(dst);
-        } else if (entry.is_regular_file() || entry.is_symlink()) {
+        if (entry.is_regular_file() || entry.is_symlink()) {
             fs::create_directories(dst.parent_path());
-            fs::remove(dst);
-            fs::create_symlink(link_target, dst);
+	    std::error_code ec;
+	    fs::remove(dst, ec);
+	    fs::create_symlink(link_target, dst);
+        } else if (entry.is_directory()) {
+            fs::create_directories(dst);
         }
     }
 

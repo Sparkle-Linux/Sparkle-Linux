@@ -12,7 +12,8 @@
 #include <archive.h>
 #include <archive_entry.h>
 #include "install.hpp"
-
+#include <sys/mount.h>
+const std::string SPRK_VERSION = "0.2.0";
 namespace fs = std::filesystem;
 using DepMap = std::unordered_map<std::string, std::vector<std::string>>;
 
@@ -204,14 +205,14 @@ bool install_recursive(const std::string& pkg_name,
     return true;
 }
 
-// Bootstrap a fresh Sparkle Linux root directory (-S /mnt/sparkle [pkgs...])
+// Bootstrap a root directory (-S /mnt/sparkle [pkgs...])
 void strap_package(const std::string& target_root, const std::vector<std::string>& pkgs)
 {
     fs::path root(target_root);
     std::cout << "Bootstrapping Sparkle Linux into " << root << "...\n";
 
     const std::vector<std::string> base_dirs = {
-        "usr/bin", "usr/lib", "usr/include", "usr/share",
+        "usr/bin", "usr/sbin", "usr/lib", "usr/include", "usr/share",
         "etc/sprk", "var/pkg", "var/lib/sprk",
         "boot", "dev", "home", "mnt", "opt", "proc", "root", "run", "sys", "tmp"
     };
@@ -228,12 +229,16 @@ void strap_package(const std::string& target_root, const std::vector<std::string
     make_link("usr/bin", root / "sbin");
     make_link("usr/lib", root / "lib");
     make_link("usr/lib", root / "lib64");
+    make_link ("usr/sbin", root / "sbin");
 
     if (fs::exists("/etc/sprk/mirrorlist.txt")) {
         fs::copy_file("/etc/sprk/mirrorlist.txt",
                       root / "etc/sprk/mirrorlist.txt",
                       fs::copy_options::overwrite_existing);
     }
+ // mounting /dev /proc
+	mount("/dev", (root / "dev").string().c_str(), nullptr, MS_BIND | MS_REC, nullptr);
+	mount ("proc", (root / "proc").string().c_str(), "proc", 0, nullptr);
 
     DepMap repo_deps = fetch_repo_deps(target_root);
     std::unordered_set<std::string> visited;
@@ -247,8 +252,13 @@ void strap_package(const std::string& target_root, const std::vector<std::string
 
 int main(int argc, char *argv[])
 {
-    if (argc < 3) {
-        std::cout << "Usage: sprk -I <pkg...> | -R <pkg> | -S <root_dir> [pkg...]\n";
+        if (argc == 2 && (std::string(argv[1]) == "-v" || std::string(argv[1]) == "--version")) {
+        std::cout << "sprk version " << SPRK_VERSION << " made by toasterbread001\n";
+        std::cout << "Github repo: https://github.com/Sparkle-Linux/Sparkle-Linux\n";
+        return 0;
+    }
+	if (argc < 3) {
+        std::cout << "Usage: sprk -I <pkg...> | -R <pkg> | -S <root_dir> [pkg...] | -v\n";
         return 1;
     }
 
@@ -256,8 +266,7 @@ int main(int argc, char *argv[])
     std::string flag = argv[1];
     std::string arg2 = argv[2];
     int exit_code = 0;
-
-    if (flag == "-R") {
+	if (flag == "-R") {
         remove_package(arg2);
     } else if (flag == "-S") {
         std::vector<std::string> strap_pkgs;
@@ -276,7 +285,7 @@ int main(int argc, char *argv[])
                 exit_code = 1;
                 break;
             }
-        }
+	}
     } else {
         std::cout << "Unknown flag: " << flag << '\n';
         exit_code = 1;
