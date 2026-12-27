@@ -35,18 +35,28 @@ namespace fs = std::filesystem;
         // Skip package metadata files so they are not linked into /
         if (rel == ".POST_INSTALL" || rel == ".DEPS") continue;
 
+	if (rel == "bin" || rel == "sbin" || rel == "lib" || rel == "lib64" || rel == "usr/sbin") {
+		continue;
+	}
+
         // Where the symlink or directory will be created on the host filesystem
         fs::path dst = root / rel;
 
         // Target path inside the bootstrapped system (without root_dir prefix)
         fs::path link_target = internal_pkg_dir / rel;
 
-        if (entry.is_symlink() || entry.is_regular_file()) {
+        if (entry.is_symlink()) {
             fs::create_directories(dst.parent_path());
 	    std::error_code ec;
+	    fs::path real_target = fs::read_symlink(entry.path(), ec);
 	    fs::remove(dst, ec);
-	    fs::create_symlink(link_target, dst, ec);
-        } else if (entry.is_directory()) {
+	    fs::create_symlink(real_target, dst, ec);
+        } else if (entry.is_regular_file()) {
+		fs::create_directories(dst.parent_path());
+		std::error_code ec;
+		fs::remove(dst, ec);
+		fs::create_symlink(link_target, dst, ec);
+	} else if (entry.is_directory()) {
             fs::create_directories(dst);
         }
     }
@@ -77,6 +87,10 @@ void remove_package(const std::string& pkg_name)
         if (entry.is_symlink() || entry.is_regular_file())
         {
             auto rel = std::filesystem::relative(entry.path(), pkg_dir);
+	if (rel == ".POST_INSTALL" || rel == ".DEPS" ||
+            rel == "bin" || rel == "sbin" || rel == "lib" || rel == "lib64" || rel == "usr/sbin") {
+            continue;        	
+	}
             auto target = std::filesystem::path("/") / rel;
             if (std::filesystem::is_symlink(target, ec))
                 std::filesystem::remove(target, ec);
