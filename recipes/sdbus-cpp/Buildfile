@@ -1,0 +1,10 @@
+name="sdbus-cpp"
+version="2.2.1"
+url="https://github.com/Kistler-Group/sdbus-cpp/archive/refs/tags/v2.2.1.tar.gz"
+deps="glibc gcc-libs systemd"
+
+build() {
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_CODE_GEN=OFF -DBUILD_DOC=OFF -DBUILD_TESTS=OFF
+    cmake --build build -j$(nproc)
+    DESTDIR="$PKG_DIR" cmake --install build
+}

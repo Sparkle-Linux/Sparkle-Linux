@@ -1,0 +1,10 @@
+name="libpsl"
+version="0.21.5"
+url="https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz"
+deps="glibc libidn2"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Druntime=libidn2 -Dbuiltin=false
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

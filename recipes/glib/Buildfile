@@ -1,0 +1,10 @@
+name="glib"
+version="2.86.3"
+url="https://download.gnome.org/sources/glib/2.86/glib-2.86.3.tar.xz"
+deps="glibc zlib libffi pcre2 util-linux"
+
+build() {
+    meson setup build --prefix=/usr --buildtype=release -Dtests=false -Dintrospection=disabled
+    ninja -C build -j$(nproc)
+    DESTDIR="$PKG_DIR" ninja -C build install
+}

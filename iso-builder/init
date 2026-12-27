@@ -5,76 +5,74 @@ mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev
 
-for m in loop isofs squashfs overlay sr_mod cdrom usb-storage uas virtio_blk virtio_pci virtio_scsi sd_mod ahci nvme virtio_net e1000 e1000e r8169 drm drm_kms_helper virtio_gpu amdgpu i915 bochs; do
-  modprobe "$m" 2>/dev/null
+echo ">>> [Sparkle Live] Booting initramfs..."
+
+# Добавили xhci_pci, uas, dm_mod и dm_linear для Ventoy и современных USB 3.0 контроллеров
+for mod in loop squashfs overlay isofs ext4 vfat exfat ntfs3 sr_mod cdrom usb_storage uas xhci_hcd xhci_pci ehci_hcd ahci nvme virtio_pci virtio_blk virtio_net dm_mod dm_linear; do
+    modprobe "$mod" 2>/dev/null
 done
 
-ISO_DEV=""
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-  ISO_DEV=$(blkid -L SPARKLE_LIVE 2>/dev/null)
-  [ -n "$ISO_DEV" ] && break
-  sleep 1
+mkdir -p /mnt/iso /mnt/sfs /mnt/overlay /newroot /mnt/usb
+FOUND_ISO=""
+
+for i in $(seq 1 20); do
+    # 1. Прямая загрузка с CD-ROM (/dev/sr*), dd-флешки (/dev/sd*) или виртуального диска Ventoy (/dev/dm-*)
+    for dev in /dev/dm-* /dev/sr* /dev/sd* /dev/vd* /dev/nvme*; do
+        [ -b "$dev" ] || continue
+        if mount -t iso9660 -o ro "$dev" /mnt/iso 2>/dev/null; then
+            if [ -f /mnt/iso/live/rootfs.sfs ] || [ -f /mnt/iso/LIVE/ROOTFS.SFS ]; then
+                echo ">>> Found Live media at $dev"
+                FOUND_ISO=1
+                break 2
+            fi
+            umount /mnt/iso 2>/dev/null
+        fi
+    done
+
+    # 2. Фоллбэк: поиск любого *.iso с нашим rootfs.sfs на разделах USB/Ventoy (даже если файл переименовали)
+    for dev in /dev/sd*[0-9] /dev/nvme*p[0-9]; do
+        [ -b "$dev" ] || continue
+        for fs in exfat vfat ntfs3 ext4 auto; do
+            if mount -t "$fs" -o ro "$dev" /mnt/usb 2>/dev/null; then
+                for iso in $(find /mnt/usb -maxdepth 3 -iname "*.iso" 2>/dev/null); do
+                    if mount -t iso9660 -o ro,loop "$iso" /mnt/iso 2>/dev/null; then
+                        if [ -f /mnt/iso/live/rootfs.sfs ] || [ -f /mnt/iso/LIVE/ROOTFS.SFS ]; then
+                            echo ">>> Found Live ISO on $dev: $iso"
+                            FOUND_ISO=1
+                            break 4
+                        fi
+                        umount /mnt/iso 2>/dev/null
+                    fi
+                done
+                umount /mnt/usb 2>/dev/null
+            fi
+        done
+    done
+
+    sleep 0.5
 done
 
-[ -z "$ISO_DEV" ] && exec /bin/sh
-
-mount -o ro "$ISO_DEV" /mnt/iso
-mount -t squashfs -o ro,loop /mnt/iso/live/rootfs.sfs /mnt/sfs
-mount -t tmpfs -o size=75% tmpfs /mnt/upper
-mkdir -p /mnt/upper/data /mnt/upper/work
-
-mount -t overlay overlay -o lowerdir=/mnt/sfs,upperdir=/mnt/upper/data,workdir=/mnt/upper/work /newroot
-
-chroot /newroot /usr/sbin/userdel toaster 2>/dev/null || true
-chroot /newroot /usr/sbin/useradd -m -G wheel -s /usr/bin/fish sparkle
-printf "root:sparkle\nsparkle:sparkle\n" | chroot /newroot /usr/sbin/chpasswd
-
-mkdir -p /newroot/etc/sudoers.d
-printf "sparkle ALL=(ALL:ALL) NOPASSWD: ALL\n%%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n" > /newroot/etc/sudoers.d/sparkle
-chmod 440 /newroot/etc/sudoers.d/sparkle
-printf "sparkle\n" > /newroot/etc/hostname
-
-rm -f /newroot/etc/systemd/system/network-online.target.wants/*wait-online*
-mkdir -p /newroot/etc/systemd/network
-printf "[Match]\nName=en* eth*\n[Network]\nDHCP=yes\n" > /newroot/etc/systemd/network/20-live-dhcp.network
-ln -sf /usr/lib/systemd/system/systemd-networkd.service /newroot/etc/systemd/system/multi-user.target.wants/systemd-networkd.service 2>/dev/null
-ln -sf /usr/lib/systemd/system/systemd-resolved.service /newroot/etc/systemd/system/multi-user.target.wants/systemd-resolved.service 2>/dev/null
-
-NV_CARD=""
-for c in /sys/class/drm/card[0-9]; do
-  if [ -f "$c/device/vendor" ] && grep -qi "0x10de" "$c/device/vendor"; then
-    NV_CARD="/dev/dri/$(basename "$c")"
-    break
-  fi
-done
-
-mkdir -p /newroot/etc/sddm.conf.d
-printf "[Autologin]\nUser=sparkle\nSession=hyprland\n" > /newroot/etc/sddm.conf.d/00-live-autologin.conf
-
-if [ -n "$NV_CARD" ]; then
-  sed -i "s|/dev/dri/card[0-9]|$NV_CARD|g" /newroot/etc/environment /newroot/etc/sddm.conf /newroot/etc/sddm.conf.d/* 2>/dev/null
-  printf "env = AQ_DRM_DEVICES,%s\nenv = LIBVA_DRIVER_NAME,nvidia\nenv = __GLX_VENDOR_LIBRARY_NAME,nvidia\n" "$NV_CARD" > /newroot/home/sparkle/.config/hypr/nvidia-env.conf
-  chroot /newroot /bin/chown sparkle:sparkle /home/sparkle/.config/hypr/nvidia-env.conf
-else
-  rm -f /newroot/etc/X11/xorg.conf.d/10-nvidia.conf /newroot/etc/X11/xorg.conf 2>/dev/null
-  sed -i \
-    -e "s|/dev/dri/card1|/dev/dri/card0|g" \
-    -e "s|,LIBVA_DRIVER_NAME=nvidia||g" \
-    -e "s|,__GLX_VENDOR_LIBRARY_NAME=nvidia||g" \
-    /newroot/etc/environment /newroot/etc/sddm.conf /newroot/etc/sddm.conf.d/* 2>/dev/null
-  printf "env = AQ_DRM_DEVICES,/dev/dri/card0\n" > /newroot/home/sparkle/.config/hypr/nvidia-env.conf
-  chroot /newroot /bin/chown sparkle:sparkle /home/sparkle/.config/hypr/nvidia-env.conf
-  if grep -qiE "0x1af4|0x1234|0x80ee" /sys/bus/pci/devices/*/vendor 2>/dev/null; then
-    printf "WLR_RENDERER_ALLOW_SOFTWARE=1\nLIBGL_ALWAYS_SOFTWARE=1\n" >> /newroot/etc/environment
-    sed -i "s|CompositorCommand=env |CompositorCommand=env WLR_RENDERER_ALLOW_SOFTWARE=1 LIBGL_ALWAYS_SOFTWARE=1 |g" /newroot/etc/sddm.conf.d/* 2>/dev/null
-  fi
-  mkdir -p /newroot/etc/systemd/system/sddm.service.d
-  printf "[Service]\nExecStartPre=/bin/sh -c 'for i in 1 2 3 4 5; do [ -e /dev/dri/card0 ] && break; sleep 1; done'\n" > /newroot/etc/systemd/system/sddm.service.d/wait-drm.conf
+if [ -z "$FOUND_ISO" ]; then
+    echo ">>> Live media not found! Available block devices:"
+    ls -l /dev/sd* /dev/dm-* /dev/sr* /dev/nvme* 2>/dev/null
+    exec /bin/sh
 fi
 
-mkdir -p /newroot/proc /newroot/sys /newroot/dev /newroot/run
+SFS_FILE="/mnt/iso/live/rootfs.sfs"
+[ -f "$SFS_FILE" ] || SFS_FILE="/mnt/iso/LIVE/ROOTFS.SFS"
+mount -t squashfs -o ro,loop "$SFS_FILE" /mnt/sfs || exec /bin/sh
+
+mount -t tmpfs -o size=75% tmpfs /mnt/overlay
+mkdir -p /mnt/overlay/upper /mnt/overlay/work
+
+mount -t overlay overlay -o lowerdir=/mnt/sfs,upperdir=/mnt/overlay/upper,workdir=/mnt/overlay/work /newroot || exec /bin/sh
+
+mkdir -p /newroot/mnt/live /newroot/proc /newroot/sys /newroot/dev /newroot/run
+mount --move /mnt/iso /newroot/mnt/live
+
+echo ">>> Switching root to systemd..."
 mount --move /proc /newroot/proc
 mount --move /sys /newroot/sys
 mount --move /dev /newroot/dev
 
-exec switch_root /newroot /sbin/init
+exec switch_root /newroot /usr/lib/systemd/systemd

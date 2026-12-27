@@ -1,14 +1,10 @@
 name="hyprgraphics"
 version="0.5.1"
 url="https://github.com/hyprwm/hyprgraphics/archive/refs/tags/v0.5.1.tar.gz"
-deps="glibc gcc-libs hyprutils pixman cairo pango libjpeg-turbo libwebp"
+deps="glibc gcc-libs hyprutils pixman cairo pango libpng libjpeg-turbo libwebp file"
 
 build() {
-    mkdir -p "$WORK_DIR/sysroot"
-    for p in pixman freetype fontconfig harfbuzz cairo pango hyprutils libjpeg-turbo libwebp; do tar -I zstd -xf /tmp/repo/$p.tar.zst -C "$WORK_DIR/sysroot"; done
-    sed -i "s|/usr|$WORK_DIR/sysroot/usr|g" "$WORK_DIR/sysroot/usr/lib/pkgconfig/"*.pc "$WORK_DIR/sysroot/usr/lib/cmake/"*/*.cmake 2>/dev/null || true
-    export PKG_CONFIG_PATH="$WORK_DIR/sysroot/usr/lib/pkgconfig"
-    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$WORK_DIR/sysroot/usr"
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DWITH_JXL=OFF -DWITH_HEIF=OFF -DWITH_RSVG=OFF
     cmake --build build -j$(nproc)
     DESTDIR="$PKG_DIR" cmake --install build
 }
