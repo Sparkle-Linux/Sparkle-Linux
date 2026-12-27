@@ -1,6 +1,6 @@
 # Sparkle Linux Installation Guide (x86_64 UEFI)
 
-Manual installation guide for **Sparkle Linux** using `sprk`, `systemd`, and the **Limine** UEFI bootloader.
+Manual installation guide for **Sparkle Linux** using `sprk`, `systemd`, and the **Limine** UEFI and BIOS bootloader.
 
 ## 1. Prepare Installation Tools
 Boot into the Sparkle Linux Live ISO and ensure partitioning tools and the latest `sprk` are available:
