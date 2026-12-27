@@ -1,0 +1,11 @@
+name="libunistring"
+version="1.4.1"
+url=""
+deps="glibc"
+
+build() {
+    mkdir -p "$PKG_DIR/usr/lib" "$PKG_DIR/usr/include"
+    cp -av /usr/lib/libunistring.so* "$PKG_DIR/usr/lib/"
+    cp -av /usr/include/unistring.h /usr/include/unitypes.h /usr/include/uniconv.h /usr/include/unistdio.h /usr/include/uniname.h /usr/include/unictype.h /usr/include/uniwidth.h /usr/include/uniwbrk.h /usr/include/unilbrk.h /usr/include/uninorm.h /usr/include/unicase.h /usr/include/unigbrk.h "$PKG_DIR/usr/include/" 2>/dev/null || true
+    cp -rv /usr/include/unistring "$PKG_DIR/usr/include/" 2>/dev/null || true
+}

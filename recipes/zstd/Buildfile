@@ -1,0 +1,10 @@
+name="zstd"
+version="1.5.7"
+url="https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+deps="glibc"
+
+build() {
+    make prefix=/usr -j$(nproc)
+    make prefix=/usr DESTDIR="$PKG_DIR" install
+    rm -f "$PKG_DIR/usr/lib/"*.a
+}

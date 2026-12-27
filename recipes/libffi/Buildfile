@@ -1,0 +1,10 @@
+name="libffi"
+version="3.5.2"
+url="https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz"
+deps="glibc"
+
+build() {
+    ./configure --prefix=/usr --disable-static --with-gcc-arch=native
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}
