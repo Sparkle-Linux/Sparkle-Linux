@@ -13,7 +13,8 @@
 #include <archive_entry.h>
 #include "install.hpp"
 #include <sys/mount.h>
-const std::string SPRK_VERSION = "0.3";
+#include <unistd.h>
+const std::string SPRK_VERSION = "0.3.2-rc1";
 namespace fs = std::filesystem;
 using DepMap = std::unordered_map<std::string, std::vector<std::string>>;
 
@@ -59,7 +60,7 @@ bool download_from_mirrors(const std::string& rel_file, const fs::path& dest_pat
         while (!mirror.empty() && mirror.back() == '/') {
             mirror.pop_back();
         }
-
+		for (int attempt = 0; attempt < 3; ++attempt) {
         CURL *curl = curl_easy_init();
         if (curl) {
             FILE *pagefile = fopen(dest_path.string().c_str(), "wb");
@@ -68,8 +69,12 @@ bool download_from_mirrors(const std::string& rel_file, const fs::path& dest_pat
                 curl_easy_setopt(curl, CURLOPT_URL, full_url.c_str());
                 curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
                 curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-                curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
+		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1024L);
+		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
+		curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
                 curl_easy_setopt(curl, CURLOPT_WRITEDATA, pagefile);
+		curl_easy_setopt(curl, CURLOPT_USERAGENT, "sprk/0.3");
                 result = curl_easy_perform(curl);
                 fclose(pagefile);
             }
@@ -79,7 +84,9 @@ bool download_from_mirrors(const std::string& rel_file, const fs::path& dest_pat
                 return true;
             }
             fs::remove(dest_path);
-        }
+	    if (attempt < 2) sleep(2);
+	    }
+	}
     }
     return false;
 }
@@ -170,17 +177,15 @@ bool install_recursive(const std::string& pkg_name,
     visited.insert(pkg_name);
 
     fs::path pkg_dir = fs::path(root_dir) / "var/pkg" / pkg_name;
-    if (fs::exists(pkg_dir)) return true;
+    if (fs::exists(pkg_dir / ".INSTALLED")) return true;
 
     // 1. Resolve dependencies listed in repo/deps.txt
     auto it = repo_deps.find(pkg_name);
     if (it != repo_deps.end()) {
         for (const auto& dep : it->second) {
-            if (repo_deps.count(dep)) {
                 install_recursive(dep, repo_deps, visited, root_dir);
             }
         }
-    }
 
     // 2. Download and unpack package
     std::cout << "Installing " << pkg_name << "...\n";
@@ -194,7 +199,7 @@ bool install_recursive(const std::string& pkg_name,
         std::ifstream df(local_deps);
         std::string dep;
         while (df >> dep) {
-            if (!dep.empty() && repo_deps.count(dep)) {
+            if (!dep.empty()) {
                 install_recursive(dep, repo_deps, visited, root_dir);
             }
         }
@@ -202,6 +207,7 @@ bool install_recursive(const std::string& pkg_name,
 
     // 4. Create symlinks and run post-install hook
     install_package(pkg_name, root_dir);
+    std::ofstream(pkg_dir / ".INSTALLED");
     return true;
 }
 
@@ -229,7 +235,6 @@ void strap_package(const std::string& target_root, const std::vector<std::string
     make_link("usr/bin", root / "sbin");
     make_link("usr/lib", root / "lib");
     make_link("usr/lib", root / "lib64");
-    make_link ("usr/sbin", root / "sbin");
 
     if (fs::exists("/etc/sprk/mirrorlist.txt")) {
         fs::copy_file("/etc/sprk/mirrorlist.txt",
@@ -246,7 +251,20 @@ void strap_package(const std::string& target_root, const std::vector<std::string
         install_recursive(pkg, repo_deps, visited, target_root);
     }
 
+    if (fs::exists(root / "bin/sh") && fs::exists(root / "var/pkg")) {
+    for (const auto& entry : fs::directory_iterator(root / "var/pkg")) {
+        fs::path hook = entry.path() / ".POST_INSTALL";
+        if (fs::exists(hook)) {
+            std::string cmd = "chroot " + root.string() + " /bin/sh /var/pkg/" +
+                              entry.path().filename().string() + "/.POST_INSTALL";
+            std::system(cmd.c_str());
+        }
+    }
+}
+
     std::system(("ldconfig -r " + root.string()).c_str());
+    umount((root / "proc").string().c_str());
+    umount2((root / "dev").string().c_str(), MNT_DETACH);
     std::cout << "Bootstrap complete!\n";
 }
 
@@ -294,5 +312,3 @@ int main(int argc, char *argv[])
     curl_global_cleanup();
     return exit_code;
 }
-
-
