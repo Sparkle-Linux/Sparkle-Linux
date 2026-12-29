@@ -1,2 +1,46 @@
-# 1. make the test, that will show, if user's verything is ok(connection for sprk and stuff)
-# 2. 
+#!/bin/bash
+
+# just colors for pretty customise :)
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+BLUE='\033[0;36m'
+NC='\033[0m' 
+
+echo -e "${BLUE}Welcome to Sparkle Linux installer!${NC}"
+
+echo -e "choose the disk for the installation:"
+lsblk -d -e 7 -o NAME,SIZE,MODEL,TYPE
+echo "-----------------------------------"
+
+read -ep "What is your disk name?(for example: nvme0n1, sda, sdb): " DSK_NAME
+
+DSK="/dev/$DSK_NAME"
+
+read -ep "Your disk is: $DSK. Is this right?(y/n)" R
+
+if [[ "$R" == "y" || "$R" == "yes" ]]; then
+    echo "Okey, let's continue"
+elif [[ "$R" == "n" || "$R" == "no" ]]; then
+    read -ep "Rewrite your disk name: " DSK_NAME
+    DSK="/dev/$DSK_NAME"
+else
+    echo "Please enter y or n"
+fi
+echo "---------------------------------------------------------------"
+
+echo -e "Enter your username: " NAME
+read NAME
+echo "------------------------------------"
+
+echo "Enter your password: "
+read -rs PSWD
+echo ""
+
+read -p "Next the script will wipe all on $DSK, create the user $NAME.Are you sure you want to continue?(y/n)" ANSW
+if [[ "$ANSW" == "y" || "$ANSW" == "yes" ]]; then
+    echo "Okey, let's continue"
+elif [[ "$ANSW" == "n" || "$ANSW" == "no" ]]; then
+exit 0
+else
+    echo "Please enter y or n"
+fi
