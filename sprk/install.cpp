@@ -66,10 +66,18 @@ namespace fs = std::filesystem;
 		for (const auto& entry: fs::recursive_directory_iterator(pkg_dir, fs::directory_options::skip_permission_denied, iter_ec))
 		{
 			auto rel = fs::relative(entry.path(), pkg_dir, ec);
+			std::string rel_str = rel.generic_string();
 				if (rel == ".POST_INSTALL" || rel == ".DEPS" || rel == "bin" || rel == "sbin" || rel == "lib" || rel == "lib64" || rel == "usr/sbin" || rel == "usr/lib64")
 				{
 					continue;
 				}
+				fs::path dst_rel = rel;
+			if (rel_str.rfind("sbin/", 0) == 0) dst_rel = fs::path("usr/bin") / rel.filename();
+				else if (rel_str.rfind("bin/", 0) == 0) dst_rel = fs::path("usr/bin") / rel.filename();
+				else if (rel_str.rfind("usr/sbin/", 0) == 0) dst_rel = fs::path("usr/bin") / rel.filename();
+				else if (rel_str.rfind("lib64/", 0) == 0) dst_rel = fs::path("usr/lib") / rel_str.substr(6);
+				else if (rel_str.rfind("lib/", 0) == 0) dst_rel = fs::path("usr/lib") / rel_str.substr(4);
+				else if (rel_str.rfind("usr/lib64/", 0) == 0) dst_rel = fs::path("usr/lib") / rel_str.substr(10);
 			auto status = fs::symlink_status(entry.path(), ec);
 			if (fs::is_regular_file(status) || fs::is_symlink(status))
 			{
@@ -81,6 +89,15 @@ namespace fs = std::filesystem;
 					fs::create_directories(root / rel, ec);
 			}
 		}
+		if (root == "/")
+			{
+		std::system("ldconfig");
+			}
+		else
+			{
+    		std::system(("ldconfig -r " + root.string()).c_str());
+			}
+
 		fs::path hook = pkg_dir / ".POST_INSTALL";
 		if (fs::exists(hook, ec))
 		{
@@ -115,6 +132,7 @@ namespace fs = std::filesystem;
 		for (const auto& entry : fs::recursive_directory_iterator(pkg_dir, fs::directory_options::skip_permission_denied, iter_ec))
 			{
 				auto rel = fs::relative(entry.path(), pkg_dir, ec);
+			std::string rel_str = rel.generic_string();
 				if (rel == ".POST_INSTALL" || rel == ".DEPS" || rel == "bin" || rel == "sbin" || rel == "lib" || rel == "lib64" || rel == "usr/sbin" || rel == "usr/lib64")
 				{
 					continue;
