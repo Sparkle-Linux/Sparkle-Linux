@@ -1,0 +1,10 @@
+name="sparkle-installer"
+version="1.0.0"
+url=""
+deps=""
+
+build() {
+    mkdir -p "$PKG_DIR/usr/local/bin"
+    cp sparkle/Sparkle-Linux/installer/sparkle_install "$PKG_DIR/usr/local/bin/sparkle_install"
+    chmod +x "$PKG_DIR/usr/local/bin/sparkle_install"
+}
