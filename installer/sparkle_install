@@ -4,43 +4,141 @@
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 BLUE='\033[0;36m'
+YELLOW='\e[1;33m'
 NC='\033[0m' 
+
+if [[ $EUID -ne 0 ]]; then
+   echo -e "${RED}Error: run as root!${NC}"
+   exit 1
+fi
 
 echo -e "${BLUE}Welcome to Sparkle Linux installer!${NC}"
 
-echo -e "choose the disk for the installation:"
-lsblk -d -e 7 -o NAME,SIZE,MODEL,TYPE
-echo "-----------------------------------"
+while true; do
+    echo -e "choose the disk for the installation:"
+    lsblk -d -e 7 -o NAME,SIZE,MODEL,TYPE
+    echo "---------------------------------------------------------------"
 
-read -ep "What is your disk name?(for example: nvme0n1, sda, sdb): " DSK_NAME
-
-DSK="/dev/$DSK_NAME"
-
-read -ep "Your disk is: $DSK. Is this right?(y/n)" R
-
-if [[ "$R" == "y" || "$R" == "yes" ]]; then
-    echo "Okey, let's continue"
-elif [[ "$R" == "n" || "$R" == "no" ]]; then
-    read -ep "Rewrite your disk name: " DSK_NAME
+    read -ep "What is your disk name?(for example: nvme0n1, sda, sdb): " DSK_NAME
+    DSK_NAME=$(basename "$DSK_NAME")
     DSK="/dev/$DSK_NAME"
-else
-    echo "Please enter y or n"
-fi
+
+    if [[ ! -b "$DSK" ]]; then
+        echo -e "${RED}Disk $DSK not found!${NC}"
+        continue
+    fi
+
+    read -ep $'Your disk is: \e[1;33m'"$DSK"$'\e[0m. Is this right?(y/n): ' R
+    if [[ "${R,,}" == "y" || "${R,,}" == "yes" ]]; then
+        echo "Okey, let's continue"
+        break
+    else
+        echo "Please enter y or n"
+    fi
+done
+
+echo "---------------------------------------------------------------"
+read -rp "Enter your username: " NAME
 echo "---------------------------------------------------------------"
 
-echo -e "Enter your username: " NAME
-read NAME
-echo "------------------------------------"
-
-echo "Enter your password: "
-read -rs PSWD
+read -rsp "Enter your password: " PSWD
 echo ""
 
-read -p "Next the script will wipe all on $DSK, create the user $NAME.Are you sure you want to continue?(y/n)" ANSW
-if [[ "$ANSW" == "y" || "$ANSW" == "yes" ]]; then
-    echo "Okey, let's continue"
-elif [[ "$ANSW" == "n" || "$ANSW" == "no" ]]; then
-exit 0
+echo "---------------------------------------------------------------"
+while true; do
+    read -rp "Next the script will wipe all on $DSK, create the user $NAME. Are you sure you want to continue?(y/n) " ANSW
+    if [[ "${ANSW,,}" == "y" || "${ANSW,,}" == "yes" ]]; then
+        echo "Okey, let's continue"
+        break
+    elif [[ "${ANSW,,}" == "n" || "${ANSW,,}" == "no" ]]; then
+        exit 0
+    else
+        echo "Please enter y or n"
+    fi
+done
+
+umount "${DSK}"* 2>/dev/null # for safe
+wipefs -af "$DSK"
+sgdisk -Z "$DSK"
+sgdisk -n 1:0:+1M -t 1:EF02 -c 1:"BIOS_BOOT" "$DSK"
+sgdisk -n 2:0:+512M -t 2:EF00 -c 2:"EFI" "$DSK"
+sgdisk -n 3:0:0 -t 3:8300 -c 3:"ROOT" "$DSK"
+
+partprobe "$DSK"
+sleep 1 
+
+if [[ "$DSK" == *"nvme"* || "$DSK" == *"mmcblk"* ]]; then
+    PART1="${DSK}p1"
+    PART2="${DSK}p2"
+    PART3="${DSK}p3"
 else
-    echo "Please enter y or n"
+    PART1="${DSK}1"
+    PART2="${DSK}2"
+    PART3="${DSK}3"
 fi
+
+mkfs.fat -F32 "$PART2"
+mkfs.ext4 -F "$PART3"
+
+mount "$PART3" /mnt
+mkdir -p /mnt/boot
+mount "$PART2" /mnt/boot
+
+sprk -S /mnt base
+
+ROOT_UUID=$(blkid -s UUID -o value "$PART3")
+EFI_UUID=$(blkid -s UUID -o value "$PART2")
+
+cat << EOF > /mnt/etc/fstab
+# <file system>        <mount point>   <type>  <options>       <dump>  <pass>
+UUID=$ROOT_UUID        /               ext4    defaults        0       1
+UUID=$EFI_UUID         /boot           vfat    umask=0077      0       2
+EOF
+
+mount --bind /dev /mnt/dev
+mount --bind /dev/pts /mnt/dev/pts
+mount -t proc /proc /mnt/proc
+mount -t sysfs /sys /mnt/sys
+
+if [[ -d /sys/firmware/efi/efivars ]]; then
+    mount --bind /sys/firmware/efi/efivars /mnt/sys/firmware/efi/efivars
+fi
+
+# this is the name of computer
+echo "sparkle" > /mnt/etc/hostname
+
+chroot /mnt /bin/bash -c "echo 'root:$PSWD' | chpasswd"
+chroot /mnt useradd -m -G wheel -s /bin/bash "$NAME"
+chroot /mnt /bin/bash -c "echo '$NAME:$PSWD' | chpasswd"
+
+sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /mnt/etc/sudoers # just in case
+
+if [[ -d /sys/firmware/efi ]]; then
+    echo -e "${YELLOW}Detected UEFI mode. Installing Limine for UEFI...${NC}"
+    mkdir -p /mnt/boot/EFI/BOOT
+    cp /mnt/usr/share/limine/BOOTX64.EFI /mnt/boot/EFI/BOOT/BOOTX64.EFI
+else
+    echo -e "${YELLOW}Detected Legacy BIOS mode. Installing Limine into the disk boot sector...${NC}"
+    chroot /mnt limine bios-install "$DSK"
+    cp /mnt/usr/share/limine/limine-bios.sys /mnt/boot/
+fi
+
+KERNEL_FILE=$(basename "$(ls /mnt/boot/vmlinuz* 2>/dev/null | head -n 1)")
+INITRD_FILE=$(basename "$(ls /mnt/boot/initramfs* /mnt/boot/initrd* 2>/dev/null | head -n 1)")
+
+cat << EOF > /mnt/boot/limine.conf
+timeout: 5
+
+/Sparkle Linux
+    protocol: linux
+    path: boot():/$KERNEL_FILE
+    cmdline: root=UUID=$ROOT_UUID rw quiet
+    module_path: boot():/$INITRD_FILE
+EOF
+
+sync 
+
+umount -R /mnt
+
+echo -e "${GREEN}Download complete. Please, reboot.${NC}"
+exit 0
