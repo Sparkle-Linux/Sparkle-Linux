@@ -14,7 +14,7 @@
 #include "install.hpp"
 #include <sys/mount.h>
 #include <unistd.h>
-const std::string SPRK_VERSION = "0.3.2-rc1";
+const std::string SPRK_VERSION = "0.3.2-rc4";
 namespace fs = std::filesystem;
 using DepMap = std::unordered_map<std::string, std::vector<std::string>>;
 
@@ -154,6 +154,11 @@ bool download_and_extract(const std::string& pkg_name, const std::string& root_d
 
         fs::path full_dest = pkg_dir / archive_entry_pathname(entry);
         archive_entry_set_pathname(entry, full_dest.string().c_str());
+        const char* hl = archive_entry_hardlink(entry);
+        if (hl && *hl) {
+            fs::path full_hl = pkg_dir / hl;
+            archive_entry_set_hardlink(entry, full_hl.string().c_str());
+        }
         archive_write_header(ext, entry);
         copy_data(a, ext);
         archive_write_finish_entry(ext);
@@ -255,14 +260,13 @@ void strap_package(const std::string& target_root, const std::vector<std::string
     for (const auto& entry : fs::directory_iterator(root / "var/pkg")) {
         fs::path hook = entry.path() / ".POST_INSTALL";
         if (fs::exists(hook)) {
-            std::string cmd = "chroot " + root.string() + " /bin/sh /var/pkg/" +
-                              entry.path().filename().string() + "/.POST_INSTALL";
+            std::string cmd = "chroot " + root.string() + " /bin/sh /var/pkg/" +      
+		    	entry.path().filename().string() + "/.POST_INSTALL";
             std::system(cmd.c_str());
         }
     }
 }
 
-    std::system(("ldconfig -r " + root.string()).c_str());
     umount((root / "proc").string().c_str());
     umount2((root / "dev").string().c_str(), MNT_DETACH);
     std::cout << "Bootstrap complete!\n";
