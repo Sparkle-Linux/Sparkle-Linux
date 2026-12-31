@@ -4,9 +4,28 @@ url="https://github.com/fish-shell/fish-shell/releases/download/4.0.1/fish-4.0.1
 deps=""
 
 build() {
-    python3 -c "import re; p='cmake/Install.cmake'; open(p,'w').write(re.sub(r'function\(FISH_TRY_CREATE_DIRS.*?endfunction\(FISH_TRY_CREATE_DIRS\)', 'function(FISH_TRY_CREATE_DIRS)'+chr(10)+'endfunction()', open(p).read(), flags=re.S))"
+    # Backport fish-shell/fish-shell#13097 for CMake 4.5 without removing install rules.
+    python3 - <<'PY' || return 1
+from pathlib import Path
+
+path = Path("cmake/Install.cmake")
+source = path.read_text()
+old = "install(SCRIPT CODE "
+if source.count(old) != 1:
+    raise SystemExit("fish: expected exactly one CMake install rule to patch")
+path.write_text(source.replace(old, "install(CODE "))
+PY
     cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
-    cmake --build build -j$(nproc)
+    cmake --build build -j"$(nproc)"
     DESTDIR="$PKG_DIR" cmake --install build
+
+    local prog exe
+    for prog in fish fish_indent fish_key_reader; do
+        exe="$PKG_DIR/usr/bin/$prog"
+        if [[ -L "$exe" || ! -f "$exe" || ! -s "$exe" || ! -x "$exe" ]]; then
+            echo "fish: expected a non-empty executable regular file at $exe" >&2
+            return 1
+        fi
+    done
 }
 
