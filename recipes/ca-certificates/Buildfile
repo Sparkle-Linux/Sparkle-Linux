@@ -1,9 +1,14 @@
 name="ca-certificates"
-version="2026.12"
+version="2026.12.03"
+url=""
 deps=""
 
 build() {
-    mkdir -p "$PKG_DIR/etc/ssl/certs"
-    curl -fL "https://curl.se" -o "$PKG_DIR/etc/ssl/certs/ca-certificates.crt"
-    ln -sf ca-certificates.crt "$PKG_DIR/etc/ssl/certs/ca-bundle.crt"
+    local certs="$PKG_DIR/etc/ssl/certs"
+    # Pin the dated Mozilla bundle and its digest from https://curl.se/docs/caextract.html.
+    local sha256="e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
+    curl -fL --proto '=https' "https://curl.se/ca/cacert-${version//./-}.pem" -o cacert.pem || return 1
+    printf '%s  cacert.pem\n' "$sha256" | sha256sum -c - || return 1
+    install -Dm644 cacert.pem "$certs/ca-certificates.crt"
+    ln -sf ca-certificates.crt "$certs/ca-bundle.crt"
 }
