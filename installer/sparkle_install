@@ -84,7 +84,10 @@ mount "$PART3" /mnt
 mkdir -p /mnt/boot
 mount "$PART2" /mnt/boot
 
-sprk -S /mnt base
+if ! sprk -S /mnt base; then
+    echo "Base installation failed. Check the mounts under /mnt before retrying." >&2
+    exit 1
+fi
 
 ROOT_UUID=$(blkid -s UUID -o value "$PART3")
 EFI_UUID=$(blkid -s UUID -o value "$PART2")
