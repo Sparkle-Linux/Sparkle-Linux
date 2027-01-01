@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026-2027 toasterbread001 and Sparkle Linux contributors
+
 /*
  * TODO
  * 1. Этап установки пакета после того как fetch.cpp засунул пакет

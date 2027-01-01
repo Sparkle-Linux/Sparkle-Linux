@@ -1,1 +1,5 @@
-*.swp
+recipes/*/work
+work/
+*.iso
+*.tar.zst
+sed*

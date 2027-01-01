@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026-2027 toasterbread001 and Sparkle Linux contributors
+
 #include <iostream>
 #include <curl/curl.h>
 #include <cstdio>
@@ -14,7 +17,7 @@
 #include "install.hpp"
 #include <sys/mount.h>
 #include <unistd.h>
-const std::string SPRK_VERSION = "0.3.2-rc4";
+const std::string SPRK_VERSION = "0.4-rc1";
 namespace fs = std::filesystem;
 using DepMap = std::unordered_map<std::string, std::vector<std::string>>;
 
@@ -128,7 +131,7 @@ bool download_and_extract(const std::string& pkg_name, const std::string& root_d
 
     if (!download_from_mirrors(pkg_name + ".tar.zst", archive_path)) {
         std::cout << "Failed to download package: " << pkg_name << '\n';
-        fs::remove_all(pkg_dir);
+        std::error_code ec; fs::remove(archive_path, ec); if (fs::is_empty(pkg_dir, ec)) fs::remove(pkg_dir, ec);
         return false;
     }
 
@@ -143,7 +146,7 @@ bool download_and_extract(const std::string& pkg_name, const std::string& root_d
         std::cout << "Archive open error: " << archive_error_string(a) << '\n';
         archive_read_free(a);
         archive_write_free(ext);
-        fs::remove_all(pkg_dir);
+        std::error_code ec; fs::remove(archive_path, ec); if (fs::is_empty(pkg_dir, ec)) fs::remove(pkg_dir, ec);
         return false;
     }
 
@@ -275,8 +278,9 @@ void strap_package(const std::string& target_root, const std::vector<std::string
 int main(int argc, char *argv[])
 {
         if (argc == 2 && (std::string(argv[1]) == "-v" || std::string(argv[1]) == "--version")) {
-        std::cout << "sprk version " << SPRK_VERSION << " made by toasterbread001\n";
+        std::cout << "sprk version " << SPRK_VERSION << " made by toasterbread001 and open source community\n";
         std::cout << "Github repo: https://github.com/Sparkle-Linux/Sparkle-Linux\n";
+        std::cout << "License: GPL-3.0-or-later\n";
         return 0;
     }
 	if (argc < 3) {
