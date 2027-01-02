@@ -1,0 +1,10 @@
+name="sed"
+version="4.9"
+url="https://ftpmirror.gnu.org/gnu/sed/sed-4.9.tar.xz"
+deps="glibc"
+
+build() {
+    ./configure --prefix=/usr
+    make -j$(nproc)
+    make DESTDIR="$PKG_DIR" install
+}

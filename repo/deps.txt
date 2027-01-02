@@ -3,8 +3,8 @@ acl: attr glibc
 alacritty:
 aquamarine: gcc-libs glibc hyprutils libdrm libglvnd libinput mesa pixman seatd systemd wayland wayland-protocols
 attr: glibc
-base: acl attr bash binutils bzip2 ca-certificates coreutils curl dash dosfstools e2fsprogs efibootmgr efivar expat fastfetch fish gcc gcc-libs git glibc iana-etc iproute2 kmod less libarchive libcap libxcrypt limine linux linux-pam lz4 nano ncurses openssl parted procps-ng readline sed shadow sparkle-release sprk sudo systemd util-linux wget xz zlib zstd
-bash:
+base: acl attr bash bzip2 ca-certificates coreutils curl dash dosfstools e2fsprogs efibootmgr efivar expat fastfetch fish gcc-libs glibc iana-etc iproute2 kmod less libarchive libcap libxcrypt limine linux linux-pam lz4 nano ncurses openssl parted procps-ng readline sed shadow sparkle-release sprk sudo systemd util-linux wget xz zlib zstd
+bash: coreutils glibc ncurses readline
 binutils: zlib zstd
 brightnessctl:
 brotli: glibc
@@ -48,7 +48,7 @@ harfbuzz: freetype glib glibc
 htop: glibc libcap ncurses
 hyprcursor: cairo gcc-libs glibc hyprlang librsvg libzip tomlplusplus
 hyprgraphics: cairo file gcc-libs glibc hyprutils libjpeg-turbo libpng libwebp pango pixman
-hyprland: abseil-cpp aquamarine cairo fontconfig freetype gcc-libs glibc harfbuzz hyprcursor hyprgraphics hyprlang hyprtoolkit hyprutils hyprwire iniparser libdrm libinput libxcursor libxkbcommon lua mesa muparser pango pixman re2 sdbus-cpp seatd systemd uuid wayland wayland-protocols
+hyprland: abseil-cpp aquamarine cairo fontconfig freetype gcc-libs glibc harfbuzz hyprcursor hyprgraphics hyprlang hyprtoolkit hyprutils hyprwire iniparser libdrm libinput libxcursor libxkbcommon lua mesa muparser pango pixman re2 sdbus-cpp seatd systemd util-linux wayland wayland-protocols
 hyprlang: gcc-libs glibc hyprutils
 hyprtoolkit: aquamarine cairo fontconfig freetype gcc-libs glibc harfbuzz hyprgraphics hyprlang hyprutils libdrm libxkbcommon lua mesa pango pixman wayland wayland-protocols
 hyprutils: gcc-libs glibc pixman
