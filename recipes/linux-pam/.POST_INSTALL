@@ -1,0 +1,6 @@
+#!/bin/sh
+mkdir -p /etc
+if [ ! -f /etc/nsswitch.conf ]; then
+    printf "passwd: files systemd\ngroup: files systemd\nshadow: files systemd\nhosts: files dns\n" > /etc/nsswitch.conf
+fi
+grep -q "^wheel:" /etc/group 2>/dev/null || echo "wheel:x:998:" >> /etc/group

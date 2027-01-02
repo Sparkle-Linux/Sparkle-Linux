@@ -1,7 +1,7 @@
 name="shadow"
 version="4.20.5"
 url="https://github.com/shadow-maint/shadow/releases/download/4.20.5/shadow-4.20.5.tar.xz"
-deps="glibc linux-pam"
+deps="glibc linux-pam libxcrypt"
 
 build() {
     sed -i "s/groups\$(EXEEXT) //" src/Makefile.in
