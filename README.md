@@ -1,6 +1,6 @@
 # Sparkle Linux
 ## A lightweight, fast and independent GNU/Linux Distribution based on NOTHING.
-### DISTRO IS IN ACTIVE ALPHA DEVELOPMENT, DONT TRY TO INSTALL DISTRIBUTION ON YOUR HARD DRIVE, IT HAS VERY HIGH CHANCES THAT U WILL STRUGGLE WITH SYMLINKS FOR NOW
+
 ### Screenshot:
 <img width="1255" height="438" alt="screenshot" src="https://github.com/user-attachments/assets/468619bb-22ef-4d8b-a3ad-637802aff5ec" />
 
